@@ -3,8 +3,11 @@ import { Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold, In
 import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
+import { Download, Wrench } from "lucide-react-native";
 import { useEffect, useState } from "react";
-import { Loading } from "@/components/ui";
+import { Alert, Linking, View } from "react-native";
+import { Body, Button, H1, Loading, Screen } from "@/components/ui";
+import { APP_VERSION, isOlder, useAppConfig } from "@/lib/appConfig";
 import { SessionProvider, useSession } from "@/lib/session";
 import { C, loadTheme, useTheme } from "@/lib/theme";
 
@@ -28,12 +31,49 @@ export default function Root() {
 /** Signed out -> welcome; signed in without a profile -> profile form; otherwise the app. */
 function Gate({ fonts, theme }: { fonts: boolean; theme: string }) {
   const { session, me, needsProfile, error, refresh } = useSession();
+  const [config, reloadConfig] = useAppConfig();
   const signedIn = !!session;
   const loaded = fonts && session !== undefined && (!signedIn || !!me || needsProfile || !!error);
   useEffect(() => {
     if (loaded) SplashScreen.hideAsync();
   }, [loaded]);
+  const mustUpdate = !!config && isOlder(APP_VERSION, config.min_version);
+  const mayUpdate = !!config && !mustUpdate && isOlder(APP_VERSION, config.latest_version);
+  useEffect(() => {
+    // shortcut: asks once per app launch; remember "Later" in AsyncStorage if learners find it nagging.
+    if (mayUpdate && config)
+      Alert.alert("Update available", "A new version of English Coach is ready.", [
+        { text: "Later", style: "cancel" },
+        { text: "Update", onPress: () => void Linking.openURL(config.update_url) },
+      ]);
+  }, [mayUpdate]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!loaded) return null;
+  if (mustUpdate && config) {
+    return (
+      <Screen style={{ alignItems: "center", justifyContent: "center", gap: 14 }}>
+        <View style={{ width: 60, height: 60, borderRadius: 18, backgroundColor: C.surface, alignItems: "center", justifyContent: "center" }}>
+          <Download size={26} color={C.progress} />
+        </View>
+        <H1 style={{ fontSize: 26 }}>Update needed</H1>
+        <Body style={{ textAlign: "center", color: C.muted }}>
+          This version ({APP_VERSION}) is no longer supported. Please update English Coach to keep practising.
+        </Body>
+        <Button title="Update" small onPress={() => void Linking.openURL(config.update_url)} />
+      </Screen>
+    );
+  }
+  if (config?.maintenance) {
+    return (
+      <Screen style={{ alignItems: "center", justifyContent: "center", gap: 14 }}>
+        <View style={{ width: 60, height: 60, borderRadius: 18, backgroundColor: C.surface, alignItems: "center", justifyContent: "center" }}>
+          <Wrench size={26} color={C.progress} />
+        </View>
+        <H1 style={{ fontSize: 26 }}>Back soon</H1>
+        <Body style={{ textAlign: "center", color: C.muted }}>{config.maintenance_message}</Body>
+        <Button title="Try again" tone="grey" small onPress={() => { reloadConfig(); refresh(); }} />
+      </Screen>
+    );
+  }
   if (signedIn && !me && !needsProfile) return <Loading error={error} onRetry={refresh} />;
 
   return (

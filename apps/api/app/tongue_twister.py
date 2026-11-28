@@ -4,7 +4,7 @@ from difflib import SequenceMatcher
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
 
-from app import audio, azure_speech, db, llm
+from app import audio, azure_speech, db, llm, settings
 from app.auth import current_user
 from app.errors import ProviderFailed, ProviderUnavailable
 
@@ -29,7 +29,6 @@ TWISTERS = [
     "Betty Botter bought some butter, but she said the butter's bitter, if I put it in my batter, it will make my batter bitter.",
 ]
 LEVELS = 15
-PASS_ACCURACY = 80  # needed to unlock the next level
 
 
 def words_of(text: str) -> list[str]:
@@ -54,7 +53,7 @@ def score_attempt(text: str, transcript: str, duration: float, level: int) -> di
     speed = min(1.0, target_seconds(level, text) / duration) if duration else 0.0
     score = round(accuracy * (0.75 + 0.25 * speed))
     return {"accuracy": accuracy, "speed": round(speed * 100), "score": score,
-            "words": [{"word": w, "hit": h} for w, h in zip(target, hit)], "passed": accuracy >= PASS_ACCURACY}
+            "words": [{"word": w, "hit": h} for w, h in zip(target, hit)], "passed": accuracy >= settings.get_int("twister_pass_mark")}
 
 
 DAILY_NEW = 15  # the AI adds this many to the pool each day

@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { MotionConfig } from "framer-motion";
 import { usePathname } from "next/navigation";
 import { useToken } from "@/lib/api";
+import { AppNotice } from "./AppNotice";
 import { Nav } from "./Nav";
 import { CommandPalette } from "./CommandPalette";
 
@@ -24,7 +25,7 @@ export function Shell({ children }: { children: ReactNode }) {
       >
         <Nav />
         <div id="main" tabIndex={-1} className={signedOut ? "flex min-w-0 flex-1 flex-col outline-none" : "flex min-w-0 flex-1 flex-col self-stretch pb-[calc(var(--tabbar-height)+env(safe-area-inset-bottom))] outline-none lg:pb-0"}>
-          {children}
+          <AppNotice>{children}</AppNotice>
         </div>
       </div>
       <CommandPalette />

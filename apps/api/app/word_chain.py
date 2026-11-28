@@ -5,16 +5,14 @@ import time
 
 from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
 
-from app import audio, azure_speech, daily_word, db, llm
+from app import audio, azure_speech, daily_word, db, llm, settings
 from app.auth import current_user
 from app.jam import FILLERS
 
 router = APIRouter(prefix="/v1")
 
-TURN_SECONDS = 15
 GRACE_SECONDS = 10  # upload and transcription time on slow networks
 WIN_AFTER = 10  # the learner wins after this many valid words
-WIN_BONUS = 20
 # The AI's words, all ending in common letters so the learner always has a fair next letter.
 AI_WORDS = (
     "apple angle arrive animal answer artist basket banana bottle butter brave candle castle carrot circle cotton "
@@ -65,7 +63,7 @@ def _state(row, user: dict, ai_audio: str | None = None, turn: dict | None = Non
     words = json.loads(row["words"])
     xp = max(5, row["score"] // 5) if row["finished"] else 0
     return {"id": row["id"], "words": words, "score": row["score"], "next_letter": words[-1]["word"][-1] if words else None,
-            "retry_used": bool(row["retry_used"]), "finished": bool(row["finished"]), "turn_seconds": TURN_SECONDS,
+            "retry_used": bool(row["retry_used"]), "finished": bool(row["finished"]), "turn_seconds": settings.get_int("word_chain_turn_seconds"),
             "ai_audio": ai_audio, "turn": turn, "xp": xp}
 
 
@@ -91,9 +89,9 @@ async def turn(game_id: int, audio_file: UploadFile = File(..., alias="audio"), 
         row = _row(con, game_id, user["id"])
     if row["finished"]:
         raise HTTPException(409, "This game is over. Start a new one!")
-    late = time.time() - row["turn_started"] > TURN_SECONDS + GRACE_SECONDS
+    late = time.time() - row["turn_started"] > settings.get_int("word_chain_turn_seconds") + GRACE_SECONDS
 
-    wav, _ = await audio.receive(audio_file, user, max_seconds=TURN_SECONDS + 2)
+    wav, _ = await audio.receive(audio_file, user, max_seconds=settings.get_int("word_chain_turn_seconds") + 2)
     heard = spoken_word(await llm.transcribe(wav))
     words = json.loads(row["words"])
     used = {w["word"] for w in words}
@@ -125,7 +123,7 @@ async def turn(game_id: int, audio_file: UploadFile = File(..., alias="audio"), 
         con.execute("update word_chain_games set words = ?, score = ?, turn_started = ? where id = ?",
                     (json.dumps(words), score, time.time(), game_id))
         if not reply:  # the AI is out of words, or the learner reached the goal
-            score += WIN_BONUS
+            score += settings.get_int("xp_word_chain_win")
             _finish(con, _row(con, game_id, user["id"]), user, score)
         row = _row(con, game_id, user["id"])
     ai_audio = await azure_speech.speak_for(user, reply, shared=True) if reply else None

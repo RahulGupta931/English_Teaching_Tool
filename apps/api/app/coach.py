@@ -9,13 +9,12 @@ from typing import Literal
 from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
 from pydantic import BaseModel
 
-from app import audio, azure_speech, db, llm
+from app import audio, azure_speech, db, llm, settings
 from app.auth import current_user
 
 router = APIRouter(prefix="/v1")
 
-MAX_TURNS = 10  # caps AI and speech cost per session
-MAX_MISTAKES = 8  # about what fits in MAX_TURNS
+MAX_MISTAKES = 8  # about what fits in a 10-reply session
 SAFE_REPLY = "Let's keep our practice polite and on topic. Shall we continue?"
 NO_MISTAKES = ("You have no saved mistakes yet. Do a role-play, JAM or quiz first, "
                "and the coach will help you with what you got wrong.")
@@ -87,14 +86,14 @@ async def start(body: Start, user: dict = Depends(current_user)):
         session_id = con.execute("insert into roleplay_sessions (user_id, scenario, messages, context) values (?, 'coach', ?, ?) returning id",
                           (user["id"], json.dumps([{"role": "assistant", "content": opening}]), json.dumps(context))).fetchone()["id"]
     return {"session_id": session_id, "reply": opening, "audio": await azure_speech.speak_for(user, opening),
-            "turns_left": MAX_TURNS, "language": context["lang"], "mistakes": len(mistakes)}
+            "turns_left": settings.get_int("session_turns"), "language": context["lang"], "mistakes": len(mistakes)}
 
 
 @router.post("/coach/{session_id}/turn")
 async def turn(session_id: int, audio_file: UploadFile = File(..., alias="audio"), user: dict = Depends(current_user)):
     with db.connect() as con:
         session = _session(con, session_id, user)
-    if session["turns"] >= MAX_TURNS:
+    if session["turns"] >= settings.get_int("session_turns"):
         raise HTTPException(409, "That's the end of this session. Finish it to see your recap.")
     wav, _ = await audio.receive(audio_file, user, max_seconds=30)
     said = await llm.transcribe(wav)
@@ -117,13 +116,13 @@ async def turn(session_id: int, audio_file: UploadFile = File(..., alias="audio"
     if flagged:
         voice.cancel()
         return {"transcript": said, "reply": SAFE_REPLY, "audio": await azure_speech.speak_for(user, SAFE_REPLY, shared=True),
-                "turns_left": MAX_TURNS - session["turns"]}
+                "turns_left": settings.get_int("session_turns") - session["turns"]}
 
     messages += [{"role": "user", "content": said}, {"role": "assistant", "content": reply}]
     with db.connect() as con:
         con.execute("update roleplay_sessions set messages = ?, turns = turns + 1 where id = ?",
                     (json.dumps(messages), session_id))
-    return {"transcript": said, "reply": reply, "audio": await voice, "turns_left": MAX_TURNS - session["turns"] - 1}
+    return {"transcript": said, "reply": reply, "audio": await voice, "turns_left": settings.get_int("session_turns") - session["turns"] - 1}
 
 
 @router.post("/coach/{session_id}/finish")

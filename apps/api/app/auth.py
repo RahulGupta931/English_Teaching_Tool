@@ -7,9 +7,8 @@ from collections import defaultdict, deque
 import jwt
 from fastapi import Depends, Header, HTTPException
 
-from app import db
+from app import db, settings
 
-REQUESTS_PER_MINUTE = 60
 CLOCK_SKEW_SECONDS = 30
 # shortcut: in-memory, single API process only; move to Redis when running more than one instance.
 _hits: dict[int, deque] = defaultdict(deque)
@@ -21,7 +20,7 @@ def rate_limit(user_id: int) -> None:
     hits = _hits[user_id]
     while hits and now - hits[0] > 60:
         hits.popleft()
-    if len(hits) >= REQUESTS_PER_MINUTE:
+    if len(hits) >= settings.get_int("requests_per_minute"):
         raise HTTPException(429, "Too many requests. Please slow down.")
     hits.append(now)
 
@@ -71,5 +70,7 @@ def current_user(claims: dict = Depends(auth_claims)) -> dict:
     if not user:
         # 428: signed in with Supabase but hasn't filled in name, phone and birth year yet.
         raise HTTPException(428, "Please complete your profile.")
+    if user.get("blocked"):
+        raise HTTPException(403, "This account has been blocked. Contact support if you think this is a mistake.")
     rate_limit(user["id"])
     return user

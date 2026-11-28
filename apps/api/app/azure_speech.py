@@ -8,7 +8,7 @@ from xml.sax.saxutils import escape, quoteattr
 
 import httpx
 
-from app import hinglish, plivo_tts
+from app import hinglish, plivo_tts, settings
 from app.errors import ProviderUnavailable
 
 DEVANAGARI = re.compile(r"[ऀ-ॿ]")  # Hindi (and Marathi, Nepali) script
@@ -35,14 +35,14 @@ def _credentials() -> tuple[str, str]:
 
 
 def ssml(text: str) -> str:
-    # HD voices ("name:DragonHD...") ignore <prosody>; standard voices take AZURE_TTS_RATE (e.g. "+10%").
-    voice = os.environ.get("AZURE_TTS_VOICE", "en-IN-AartiNeural")
+    # HD voices ("name:DragonHD...") ignore <prosody>; standard voices take the azure_rate setting (e.g. "+10%").
+    voice = settings.get("azure_voice")
     lang = "en-IN"
     # Standard English voices can't read Hindi script (they return silence), so text with Devanagari goes to a
     # Hindi voice, which also reads the English words in it. HD voices are multilingual and handle both.
     if DEVANAGARI.search(text) and ":DragonHD" not in voice:
-        voice, lang = os.environ.get("AZURE_TTS_VOICE_HINDI", "hi-IN-SwaraNeural"), "hi-IN"
-    rate = os.environ.get("AZURE_TTS_RATE", "")
+        voice, lang = settings.get("azure_voice_hindi"), "hi-IN"
+    rate = settings.get("azure_rate")
     body = escape(text)
     if rate and ":DragonHD" not in voice:
         body = f"<prosody rate={quoteattr(rate)}>{body}</prosody>"
@@ -53,10 +53,14 @@ def ssml(text: str) -> str:
 async def speak(text: str) -> str | None:
     """Text-to-speech; returns base64 MP3, or None so callers can still show the text if TTS fails.
 
-    TTS_PROVIDER=plivo (default) tries Plivo Koyal first and falls back to Azure if it fails; azure skips Plivo.
+    The tts_provider setting: plivo (default) tries Plivo Koyal first and falls back to Azure; azure skips Plivo;
+    browser returns None, so the apps read aloud with the device's own voice (no cost).
     """
+    provider = settings.get("tts_provider").lower()
+    if provider == "browser":
+        return None
     text = await hinglish.for_speech(text)  # Roman Hindi words in Hindi script, so both voices pronounce them as Hindi
-    if os.environ.get("TTS_PROVIDER", "plivo").strip().lower() == "plivo":
+    if provider == "plivo":
         audio = await plivo_tts.speak(_client(), text)
         if audio:
             return audio

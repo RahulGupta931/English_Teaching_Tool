@@ -134,20 +134,24 @@ def update_settings(body: Settings, user: dict = Depends(current_user)):
 
 @router.delete("/me", status_code=204)
 def delete_account(user: dict = Depends(current_user)):
-    # Cascades to every table holding this user's data.
+    remove_account(user)
+    return Response(status_code=204)
+
+
+def remove_account(user: dict) -> None:
+    """Delete the user (cascades to every table holding their data) and their Supabase sign-in."""
     with db.connect() as con:
         con.execute("delete from users where id = ?", (user["id"],))
     # Also remove the sign-in itself (email/Google link) from Supabase, which needs the project's secret key.
     secret = os.environ.get("SUPABASE_SECRET_KEY")
-    if secret:
+    if secret and user.get("auth_id"):
         try:
             # New secret keys (sb_secret_...) go only in the apikey header; the legacy service_role key is a JWT
             # and also goes in Authorization.
-            headers = {"apikey": secret} if secret.startswith("sb_secret_") else \
-                {"apikey": secret, "Authorization": f"Bearer {secret}"}
+            headers = ({"apikey": secret} if secret.startswith("sb_secret_")
+                       else {"apikey": secret, "Authorization": f"Bearer {secret}"})
             r = httpx.delete(f"{supabase_url()}/auth/v1/admin/users/{user['auth_id']}", timeout=15, headers=headers)
             if r.status_code not in (200, 204, 404):
                 logging.error("Supabase user delete failed: HTTP %s", r.status_code)
         except httpx.HTTPError as e:
             logging.error("Supabase user delete failed: %s", e)
-    return Response(status_code=204)

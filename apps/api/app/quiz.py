@@ -5,7 +5,7 @@ import random
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 
-from app import daily_word, db, llm
+from app import daily_word, db, llm, settings
 from app.auth import current_user
 from app.errors import ProviderFailed, ProviderUnavailable
 
@@ -13,7 +13,6 @@ router = APIRouter(prefix="/v1")
 
 QUESTIONS = 10
 FROM_BANK, FROM_AI, FROM_VOCAB = 4, 3, 3  # any source that fails is filled from the bank
-XP_PER_CORRECT = 2
 
 # (level, question, [correct answer first, then wrong ones], explanation). Options are shuffled when served.
 BANK = [
@@ -255,7 +254,7 @@ def submit(quiz_id: int, body: Answers, user: dict = Depends(current_user)):
         questions = json.loads(row["questions"])
         correct, results = grade(questions, body.answers)
         score = round(100 * correct / len(questions))
-        xp = correct * XP_PER_CORRECT
+        xp = correct * settings.get_int("xp_quiz_correct")
         wrong = [
             {"type": q["source"], "original": f"{q['question']} → {q['options'][r['chosen']]}",
              "correction": q["options"][q["answer"]], "explanation": q["explanation"] or "Review this one."}

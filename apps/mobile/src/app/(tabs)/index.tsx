@@ -1,11 +1,12 @@
 import { useFocusEffect, router, type Href } from "expo-router";
-import { Check, ChevronRight, Flame, GraduationCap, History, LayoutGrid, MessagesSquare, Settings, Sparkles, Target, Timer, Trophy, Zap, type LucideIcon } from "lucide-react-native";
+import { Check, ChevronRight, Flame, Megaphone, X, GraduationCap, History, LayoutGrid, MessagesSquare, Settings, Sparkles, Target, Timer, Trophy, Zap, type LucideIcon } from "lucide-react-native";
 import { useCallback, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { ACTIVITIES, ActivityCard, kindIcon } from "@/components/Activities";
 import { Button, Card, Chip, Em, GreenCard, H1, H2, IconTile, Label, MistakeCard, Muted, RoundButton, Screen } from "@/components/ui";
 import { ago, doneToday as doneTodayOf, KINDS, localDay, when } from "@/lib/activity";
 import type { Me } from "@/lib/api";
+import { useAppConfig } from "@/lib/appConfig";
 import { useSession } from "@/lib/session";
 import { C, F, themed } from "@/lib/theme";
 
@@ -21,7 +22,9 @@ const activity = (href: string) => ACTIVITIES.find((a) => a.href === href)!;
 export default function Home() {
   const { me, refresh } = useSession();
   const [tab, setTab] = useState<"recent" | "best">("recent");
-  useFocusEffect(useCallback(() => void refresh(), [refresh])); // XP and streak change after every activity
+  const [config, reloadConfig] = useAppConfig();
+  const [hidden, setHidden] = useState(""); // the announcement this learner dismissed
+  useFocusEffect(useCallback(() => { refresh(); reloadConfig(); }, [refresh, reloadConfig])); // XP and streak change after every activity
   if (!me) return null;
   const { user } = me;
 
@@ -48,6 +51,16 @@ export default function Home() {
         </View>
         <RoundButton icon={Settings} label="Settings" onPress={() => router.push("/settings")} />
       </View>
+
+      {config?.announcement && config.announcement !== hidden && (
+        <View style={s.notice} accessibilityRole="summary">
+          <Megaphone size={18} color={C.progress} style={{ marginTop: 1 }} />
+          <Text style={s.noticeText}>{config.announcement}</Text>
+          <Pressable accessibilityRole="button" accessibilityLabel="Dismiss announcement" hitSlop={10} onPress={() => setHidden(config.announcement)}>
+            <X size={16} color={C.muted} />
+          </Pressable>
+        </View>
+      )}
 
       {/* Your progress: streak, week, XP, level, speaking time */}
       <Card style={{ gap: 14 }}>
@@ -260,6 +273,8 @@ function MiniStat({ icon: I, label, value, onPress, center }: { icon: LucideIcon
 const Bar = ({ pct }: { pct: number }) => <View style={s.track}><View style={[s.fill, { width: `${Math.max(0, Math.min(100, pct))}%` }]} /></View>;
 
 const s = themed(() => StyleSheet.create({
+  notice: { flexDirection: "row", alignItems: "flex-start", gap: 10, backgroundColor: C.surface, borderRadius: 16, padding: 14, borderWidth: 1, borderColor: C.line },
+  noticeText: { flex: 1, fontFamily: F.medium, fontSize: 14, lineHeight: 20, color: C.ink },
   between: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
   todayTitle: { fontFamily: F.extrabold, fontSize: 22, lineHeight: 27, letterSpacing: -0.5, color: C.onDark },
   onDarkSmall: { fontFamily: F.medium, fontSize: 12, color: C.onDarkMuted },

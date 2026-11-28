@@ -4,6 +4,7 @@ import re
 
 from openai import AsyncOpenAI, OpenAIError
 
+from app import settings
 from app.errors import NoSpeechDetected, ProviderFailed, ProviderUnavailable
 
 _client: AsyncOpenAI | None = None
@@ -20,7 +21,7 @@ def _get() -> AsyncOpenAI:
 
 
 def _model() -> str:
-    return os.environ.get("OPENAI_MODEL", "gpt-5.4-mini")
+    return settings.get("openai_model")
 
 
 async def chat(system: str, messages: list[dict]) -> str:
@@ -48,7 +49,7 @@ async def transcribe(wav: bytes) -> str:
     """Speech-to-text for every feature (about a quarter of Azure's real-time price)."""
     try:
         r = await _get().audio.transcriptions.create(
-            model=os.environ.get("OPENAI_STT_MODEL", "gpt-transcribe"),
+            model=settings.get("openai_stt_model"),
             file=("speech.wav", wav, "audio/wav"),
             languages=["en"],
             # Learners' mistakes must survive transcription, or the feedback can't catch them.

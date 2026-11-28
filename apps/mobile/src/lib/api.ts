@@ -1,3 +1,4 @@
+import { File } from "expo-file-system";
 import { Platform } from "react-native";
 
 import { supabase } from "./supabase";
@@ -35,13 +36,13 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
 
 export const postJson = <T>(path: string, data: unknown) => api<T>(path, { method: "POST", body: JSON.stringify(data) });
 
-/** Upload files (recordings, resume) as multipart form fields; React Native sends a local file from its uri,
- *  the browser needs the bytes as a Blob. */
+/** Upload files (recordings, resume) as multipart form fields; the browser needs the bytes as a Blob. */
 export async function postFiles<T>(path: string, files: Record<string, { uri: string; name: string; type: string }>, fields: Record<string, string> = {}) {
   const form = new FormData();
   for (const [k, f] of Object.entries(files)) {
     if (Platform.OS === "web") form.append(k, await (await fetch(f.uri)).blob(), f.name);
-    else form.append(k, f as unknown as Blob);
+    // Expo's global fetch (expo/fetch) rejects React Native's { uri } parts; an expo-file-system File is sent as bytes.
+    else form.append(k, new File(f.uri) as unknown as Blob);
   }
   Object.entries(fields).forEach(([k, v]) => form.append(k, v));
   return api<T>(path, { method: "POST", body: form });

@@ -6,13 +6,11 @@ import httpx
 from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
 from pydantic import BaseModel
 
-from app import audio, azure_speech, db, llm
+from app import audio, azure_speech, db, llm, settings
 from app.auth import current_user
 
 router = APIRouter(prefix="/v1")
 
-MAX_GUESSES = 6
-BONUS_XP = 20
 ANSWERS = [
     "about", "admit", "adult", "after", "again", "agree", "alarm", "alive", "allow", "alone", "apple", "award",
     "beach", "begin", "bread", "brick", "brush", "cabin", "chair", "cheap", "chest", "child", "clean", "clear",
@@ -81,7 +79,7 @@ async def _state(row, answer: str, user: dict) -> dict:
     finished = bool(row and row["finished"])
     return {
         "guesses": json.loads(row["guesses"]) if row else [],
-        "max_guesses": MAX_GUESSES,
+        "max_guesses": settings.get_int("daily_word_tries"),
         "finished": finished,
         "solved": bool(row and row["solved"]),
         "bonus_done": bool(row and row["bonus_done"]),
@@ -119,7 +117,7 @@ async def guess(body: Guess, user: dict = Depends(current_user)):
 
     guesses = (json.loads(row["guesses"]) if row else []) + [{"word": word, "result": evaluate(word, answer)}]
     solved = word == answer
-    finished = solved or len(guesses) >= MAX_GUESSES
+    finished = solved or len(guesses) >= settings.get_int("daily_word_tries")
     with db.connect() as con:
         con.execute(
             "insert into daily_word_games (user_id, day, guesses, finished, solved) values (?, ?, ?, ?, ?) "
@@ -160,6 +158,6 @@ async def sentence(audio_file: UploadFile = File(..., alias="audio"), user: dict
         with db.connect() as con:
             con.execute("update daily_word_games set bonus_done = 1 where user_id = ? and day = ?",
                         (user["id"], db.today().isoformat()))
-            db.award(con, user["id"], "daily_word_bonus", None, BONUS_XP)
+            db.award(con, user["id"], "daily_word_bonus", None, settings.get_int("xp_daily_word_bonus"))
     return {"transcript": said, "correct": correct, "feedback": str(check.get("feedback", "")),
-            "xp": BONUS_XP if correct else 0}
+            "xp": settings.get_int("xp_daily_word_bonus") if correct else 0}

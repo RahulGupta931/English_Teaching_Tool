@@ -1,3 +1,4 @@
+import asyncio
 from datetime import date, timedelta
 
 import hashlib
@@ -8,7 +9,7 @@ import time
 import jwt
 import pytest
 
-from app import daily_word, db, llm, word_chain
+from app import azure_speech, daily_word, db, llm, settings, word_chain
 from conftest import SUPABASE_URL, make_pdf, make_token, make_wav
 
 
@@ -552,3 +553,105 @@ def test_coach_language_defaults_to_profile(client, login):
     add_mistakes("Meera", "she don't like it")
     assert client.post("/v1/coach", headers=headers, json={}).json()["language"] == "hinglish"
     assert client.post("/v1/coach", headers=headers, json={"language": "english"}).json()["language"] == "english"
+
+
+def test_admin_settings_change_the_app(client, login, fakes, monkeypatch):
+    admin = admin_headers(client, monkeypatch)
+    monkeypatch.delenv("TTS_PROVIDER", raising=False)
+    rows = {r["key"]: r for r in client.get("/v1/admin/settings", headers=admin).json()}
+    assert rows["session_turns"]["value"] == "10" and not rows["session_turns"]["saved"]
+    assert rows["tts_provider"]["options"] == ["azure", "browser", "plivo"]
+    assert client.get("/v1/admin/settings").status_code == 403
+
+    assert client.put("/v1/admin/settings", headers=admin, json={"session_turns": "99"}).status_code == 422
+    assert client.put("/v1/admin/settings", headers=admin, json={"azure_voice": "x y"}).status_code == 422
+    assert client.put("/v1/admin/settings", headers=admin, json={"nope": "1"}).status_code == 422
+
+    saved = client.put("/v1/admin/settings", headers=admin, json={"session_turns": "4", "tts_provider": "browser"}).json()
+    assert {r["key"]: r["value"] for r in saved}["session_turns"] == "4"
+    start = client.post("/v1/roleplay", headers=login(), json={"scenario": "everyday"}).json()
+    assert start["turns_left"] == 4  # takes effect at once, no redeploy
+
+    back = client.put("/v1/admin/settings", headers=admin, json={"session_turns": ""}).json()  # empty = default again
+    assert {r["key"]: r for r in back}["session_turns"]["saved"] is False
+
+
+def test_browser_voice_setting_skips_server_voice(client, monkeypatch):
+    # No `fakes`: the real speak() must return None before calling Plivo or Azure.
+    admin = admin_headers(client, monkeypatch)
+    client.put("/v1/admin/settings", headers=admin, json={"tts_provider": "browser"})
+    assert asyncio.run(azure_speech.speak("Hello")) is None
+    assert client.post("/v1/admin/voice-test", headers=admin, json={"text": "Hi"}).json()["audio"] is None
+
+
+def test_maintenance_mode_and_announcement(client, login, fakes, monkeypatch):
+    admin = admin_headers(client, monkeypatch)
+    headers = login()
+    assert client.get("/v1/app-config").json() == {"maintenance": False, "maintenance_message": settings.default("maintenance_message"),
+                                                   "announcement": "", "min_version": "", "latest_version": "",
+                                                   "update_url": settings.default("app_update_url")}
+    client.put("/v1/admin/settings", headers=admin, json={"maintenance_mode": "on", "announcement": "New quiz questions!"})
+    r = client.get("/v1/me", headers=headers)
+    assert r.status_code == 503 and r.json()["maintenance"] is True
+    assert client.get("/v1/admin/settings", headers=admin).status_code == 200  # admin keeps working to turn it off
+    assert client.get("/v1/app-config").json()["announcement"] == "New quiz questions!"
+    assert client.put("/v1/admin/settings", headers=admin, json={"announcement": "two\nlines"}).status_code == 422
+    client.put("/v1/admin/settings", headers=admin, json={"maintenance_mode": "off"})
+    assert client.get("/v1/me", headers=headers).status_code == 200
+
+
+def test_app_version_settings(client, login, fakes, monkeypatch):
+    admin = admin_headers(client, monkeypatch)
+    assert client.put("/v1/admin/settings", headers=admin, json={"min_app_version": "1.2.0", "latest_app_version": "1.3"}).status_code == 200
+    config = client.get("/v1/app-config").json()
+    assert (config["min_version"], config["latest_version"]) == ("1.2.0", "1.3")
+    assert client.put("/v1/admin/settings", headers=admin, json={"min_app_version": "v1.2"}).status_code == 422
+    assert client.put("/v1/admin/settings", headers=admin, json={"app_update_url": "http://example.com"}).status_code == 422
+
+
+def test_limit_settings_apply(client, login, fakes, monkeypatch):
+    admin = admin_headers(client, monkeypatch)
+    client.put("/v1/admin/settings", headers=admin, json={"daily_word_tries": "4", "word_chain_turn_seconds": "20"})
+    headers = login()
+    assert client.get("/v1/daily-word", headers=headers).json()["max_guesses"] == 4
+    assert client.post("/v1/word-chain", headers=headers, json={}).json()["turn_seconds"] == 20
+
+
+def test_admin_user_management_and_audit(client, login, fakes, monkeypatch):
+    admin = admin_headers(client, monkeypatch)
+    headers = login()
+    uid = client.get("/v1/admin/users?q=asha", headers=admin).json()[0]["id"]
+
+    detail = client.get(f"/v1/admin/users/{uid}", headers=admin).json()
+    assert detail["user"]["name"] == "Asha" and detail["payments"] == [] and detail["speaking_seconds_today"] == 0
+    assert client.patch(f"/v1/admin/users/{uid}", headers=admin, json={"xp": 500, "streak": 7, "level": "advanced", "interviews_left": 1}).status_code == 200
+    me = client.get("/v1/me", headers=headers).json()["user"]
+    assert (me["xp"], me["streak"], me["level"], me["plan"]["interviews_left"]) == (500, 7, "advanced", 1)
+    assert client.patch(f"/v1/admin/users/{uid}", headers=admin, json={"level": "expert"}).status_code == 422
+
+    client.post(f"/v1/admin/users/{uid}/blocked", headers=admin, json={"blocked": True})
+    assert client.get("/v1/me", headers=headers).status_code == 403
+    client.post(f"/v1/admin/users/{uid}/blocked", headers=admin, json={"blocked": False})
+    assert client.get("/v1/me", headers=headers).status_code == 200
+
+    exported = client.get("/v1/admin/export/users.csv", headers=admin)
+    assert exported.headers["content-type"].startswith("text/csv") and "asha@example.com" in exported.text
+
+    assert client.post(f"/v1/admin/users/{uid}/delete", headers=admin, json={"confirm": "wrong@example.com"}).status_code == 422
+    assert client.post(f"/v1/admin/users/{uid}/delete", headers=admin, json={"confirm": "ASHA@example.com"}).status_code == 200
+    assert client.get("/v1/me", headers=headers).status_code == 428  # data gone; the sign-in would need a new profile
+
+    actions = [e["action"] for e in client.get("/v1/admin/audit", headers=admin).json()]
+    assert actions == ["user.delete", "user.unblock", "user.block", "user.edit"]
+
+
+def test_admin_can_edit_plans(client, monkeypatch):
+    admin = admin_headers(client, monkeypatch)
+    body = {"name": "Interview Pack", "price_inr": 149, "days": 60, "interviews": 12, "daily_minutes": 20, "azure_voice": True}
+    assert client.put("/v1/admin/plans/2", headers=admin, json=body).status_code == 200
+    plan = next(p for p in client.get("/v1/admin/plans", headers=admin).json() if p["id"] == 2)
+    assert (plan["price_inr"], plan["days"], plan["interviews"], plan["daily_minutes"]) == (149, 60, 12, 20)
+    assert client.put("/v1/admin/plans/1", headers=admin, json={**body, "name": "Free", "price_inr": 10}).status_code == 422
+    assert client.put("/v1/admin/plans/1", headers=admin, json={**body, "name": "Free", "price_inr": 0, "days": None}).status_code == 200
+    assert client.put("/v1/admin/plans/2", headers=admin, json={**body, "name": "free"}).status_code == 409  # names unique, any case
+    assert "price_inr 99 → 149" in client.get("/v1/admin/audit", headers=admin).json()[-1]["detail"]

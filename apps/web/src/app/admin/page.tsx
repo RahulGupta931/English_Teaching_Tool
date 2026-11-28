@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
-import { Activity, Check, ExternalLink, IndianRupee, LoaderCircle, LogOut, Search, ShoppingCart, Users, type LucideIcon } from "lucide-react";
+import { Activity, Check, Download, ExternalLink, Pencil, Play, RotateCcw, IndianRupee, LoaderCircle, LogOut, Search, ShoppingCart, Users, type LucideIcon } from "lucide-react";
 import { ButtonLink, IconTile, Page, PageHeader, Segmented, Tabs } from "@/components/ui";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -9,7 +9,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { API_URL, api, errorText } from "@/lib/api";
+import { API_URL, api, errorText, playAudio } from "@/lib/api";
+import { UserPanel } from "@/components/admin/UserPanel";
 
 type Plan = {
   id: number;
@@ -37,6 +38,7 @@ type AdminUser = {
   plan_expires: string | null;
   interviews_used: number;
   interviews_left: number | null;
+  blocked: number;
 };
 
 type Payment = {
@@ -91,7 +93,9 @@ const EMPTY_PLAN = { name: "", price_inr: "", days: "", interviews: "", daily_mi
 export default function Admin() {
   const token = useAdminToken();
   const [password, setPassword] = useState("");
-  const [tab, setTab] = useState<"users" | "plans" | "payments" | "system">("users");
+  const [tab, setTab] = useState<"users" | "plans" | "payments" | "settings" | "log" | "system">("users");
+  const [openUser, setOpenUser] = useState<number | null>(null);
+  const [editing, setEditing] = useState<number | null>(null); // plan id being edited in the form
   const [payFilter, setPayFilter] = useState<"all" | "paid" | "unpaid">("all");
   const [loaded, setLoaded] = useState(false);
   const [payments, setPayments] = useState<Payment[]>([]);
@@ -178,15 +182,36 @@ export default function Admin() {
     const body = {
       name: form.name,
       price_inr: Number(form.price_inr),
-      days: Number(form.days),
+      days: editing === 1 ? null : Number(form.days),
       interviews: form.interviews === "" ? null : Number(form.interviews),
       daily_minutes: Number(form.daily_minutes),
       azure_voice: form.azure_voice,
     };
     act(async () => {
-      await call("/v1/admin/plans", { method: "POST", body: JSON.stringify(body) });
+      await call(editing ? `/v1/admin/plans/${editing}` : "/v1/admin/plans", { method: editing ? "PUT" : "POST", body: JSON.stringify(body) });
       setForm(EMPTY_PLAN);
-    }, `Plan "${form.name}" created.`);
+      setEditing(null);
+    }, editing ? `Plan "${form.name}" saved.` : `Plan "${form.name}" created.`);
+  }
+
+  function startEdit(p: Plan) {
+    setEditing(p.id);
+    setForm({ name: p.name, price_inr: String(p.price_inr), days: p.days ? String(p.days) : "", interviews: p.interviews === null ? "" : String(p.interviews),
+      daily_minutes: String(p.daily_minutes), azure_voice: !!p.azure_voice });
+    document.getElementById("plan-form")?.scrollIntoView({ behavior: "smooth" });
+  }
+
+  /** CSV downloads need the admin header, so they're fetched and saved as a file rather than opened as a link. */
+  async function download(path: string, filename: string) {
+    try {
+      const r = await fetch(API_URL + path, { headers: { "X-Admin-Token": token ?? "" } });
+      if (!r.ok) throw new Error(`Export failed (${r.status}).`);
+      const url = URL.createObjectURL(await r.blob());
+      Object.assign(document.createElement("a"), { href: url, download: filename }).click();
+      URL.revokeObjectURL(url);
+    } catch (e) {
+      setMessage(errorText(e));
+    }
   }
 
   if (token === undefined) return <Page />;
@@ -238,7 +263,7 @@ export default function Admin() {
       </div>
 
       <Tabs label="Admin sections" value={tab} onChange={setTab}
-        tabs={[{ value: "users", label: `Users (${users.length})` }, { value: "plans", label: `Plans (${plans.length})` }, { value: "payments", label: `Payments (${payments.length})` }, { value: "system", label: "System" }]} />
+        tabs={[{ value: "users", label: `Users (${users.length})` }, { value: "plans", label: `Plans (${plans.length})` }, { value: "payments", label: `Payments (${payments.length})` }, { value: "settings", label: "Settings" }, { value: "log", label: "Activity log" }, { value: "system", label: "System" }]} />
       <p role="status" aria-live="polite" className="text-sm font-medium text-fg-2 empty:hidden">{message}</p>
 
       {tab === "users" ? (
@@ -248,7 +273,10 @@ export default function Admin() {
               <Search size={16} className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-fg-3" aria-hidden />
               <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search by name, email or mobile" aria-label="Search by name, email or mobile" className="pl-10" />
             </div>
-            <CardDescription>Changing a plan starts it today and resets the user&apos;s interview count. Expired plans return to Free automatically.</CardDescription>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <CardDescription>Click a name to see details, adjust, block or delete. Changing a plan starts it today and resets the interview count.</CardDescription>
+              <Button variant="secondary" size="sm" onClick={() => download("/v1/admin/export/users.csv", "users.csv")}><Download />Export CSV</Button>
+            </div>
           </CardHeader>
           <CardContent>
             <Table>
@@ -261,7 +289,11 @@ export default function Admin() {
               <TableBody>
                 {users.map((u) => (
                   <TableRow key={u.id}>
-                    <TableCell className="font-medium">{u.name} {u.is_minor && <Badge variant="secondary" className="ml-1">Under 18</Badge>}</TableCell>
+                    <TableCell className="font-medium">
+                      <button type="button" onClick={() => setOpenUser(u.id)} className="text-left font-semibold text-link hover:underline">{u.name}</button>
+                      {u.is_minor && <Badge variant="secondary" className="ml-1">Under 18</Badge>}
+                      {!!u.blocked && <Badge variant="destructive" className="ml-1">Blocked</Badge>}
+                    </TableCell>
                     <TableCell>{u.email ?? "–"}</TableCell>
                     <TableCell>{u.phone ?? "–"}</TableCell>
                     <TableCell>
@@ -293,7 +325,7 @@ export default function Admin() {
         <>
           <Card>
             <CardHeader>
-              <CardDescription>Unlisting stops a plan being given to more users; people already on it keep it until it ends. Plans can&apos;t be edited: create a new one and unlist the old one.</CardDescription>
+              <CardDescription>Unlisting stops a plan being given to more users; people already on it keep it until it ends. Edits apply to new purchases and plan switches.</CardDescription>
             </CardHeader>
             <CardContent>
               <Table>
@@ -315,6 +347,7 @@ export default function Admin() {
                       <TableCell className="tabular-nums">{p.users}</TableCell>
                       <TableCell>{status(!!p.listed, "Listed", "Unlisted")}</TableCell>
                       <TableCell className="text-right">
+                        <Button variant="ghost" size="sm" disabled={busy} onClick={() => startEdit(p)}><Pencil />Edit</Button>
                         {p.id !== 1 && <Button variant="ghost" size="sm" disabled={busy} onClick={() => setListed(p, !p.listed)}>{p.listed ? "Unlist" : "Relist"}</Button>}
                       </TableCell>
                     </TableRow>
@@ -324,9 +357,9 @@ export default function Admin() {
             </CardContent>
           </Card>
 
-          <Card className="max-w-xl">
+          <Card className="max-w-xl" id="plan-form">
             <form onSubmit={createPlan} className="flex flex-col gap-(--card-spacing)">
-              <CardHeader><CardTitle>Create a plan</CardTitle></CardHeader>
+              <CardHeader><CardTitle>{editing ? `Edit ${plans.find((p) => p.id === editing)?.name}` : "Create a plan"}</CardTitle></CardHeader>
               <CardContent className="grid gap-4 sm:grid-cols-2">
                 <Field id="plan-name" label="Name" className="sm:col-span-2">
                   <Input id="plan-name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required minLength={2} maxLength={40} />
@@ -335,7 +368,8 @@ export default function Admin() {
                   <Input id="plan-price" type="number" min={0} value={form.price_inr} onChange={(e) => setForm({ ...form, price_inr: e.target.value })} required />
                 </Field>
                 <Field id="plan-days" label="Length (days)">
-                  <Input id="plan-days" type="number" min={1} value={form.days} onChange={(e) => setForm({ ...form, days: e.target.value })} required placeholder="e.g. 90 for 3 months" />
+                  <Input id="plan-days" type="number" min={1} value={form.days} onChange={(e) => setForm({ ...form, days: e.target.value })} required={editing !== 1}
+                    disabled={editing === 1} placeholder={editing === 1 ? "Never expires" : "e.g. 90 for 3 months"} />
                 </Field>
                 <Field id="plan-interviews" label="Interviews included" hint="Leave empty for unlimited">
                   <Input id="plan-interviews" type="number" min={0} value={form.interviews} onChange={(e) => setForm({ ...form, interviews: e.target.value })} />
@@ -347,11 +381,18 @@ export default function Admin() {
                   <input type="checkbox" checked={form.azure_voice} onChange={(e) => setForm({ ...form, azure_voice: e.target.checked })} className="size-4 accent-[var(--ring)]" />
                   Azure voice (unticked: the browser&apos;s free built-in voice)
                 </label>
-                <Button type="submit" disabled={busy} className="sm:col-span-2 sm:justify-self-start"><Check />Create plan</Button>
+                <div className="flex gap-2 sm:col-span-2">
+                  <Button type="submit" disabled={busy}><Check />{editing ? "Save plan" : "Create plan"}</Button>
+                  {editing && <Button type="button" variant="ghost" onClick={() => { setEditing(null); setForm(EMPTY_PLAN); }}>Cancel</Button>}
+                </div>
               </CardContent>
             </form>
           </Card>
         </>
+      ) : tab === "settings" ? (
+        <AppSettings call={call} />
+      ) : tab === "log" ? (
+        <AuditLog call={call} />
       ) : tab === "system" ? (
         <SystemStatus databaseOk={loaded} />
       ) : (
@@ -359,8 +400,11 @@ export default function Admin() {
           <CardHeader>
             <div className="flex flex-wrap items-center justify-between gap-3">
               <CardDescription>&quot;Not paid&quot; means checkout was opened but not completed. Refunds are made from the Razorpay dashboard.</CardDescription>
+              <div className="flex flex-wrap items-center gap-2">
+              <Button variant="secondary" size="sm" onClick={() => download("/v1/admin/export/payments.csv", "payments.csv")}><Download />Export CSV</Button>
               <Segmented label="Show payments" value={payFilter} onChange={setPayFilter}
                 options={[{ value: "all", label: "All" }, { value: "paid", label: "Paid" }, { value: "unpaid", label: "Not paid" }]} />
+              </div>
             </div>
           </CardHeader>
           <CardContent>
@@ -393,7 +437,178 @@ export default function Admin() {
           </CardContent>
         </Card>
       )}
+      {openUser !== null && <UserPanel userId={openUser} call={call} onClose={() => setOpenUser(null)} onChanged={() => setVersion((v) => v + 1)} />}
     </Page>
+  );
+}
+
+/** Every admin change, newest first. */
+function AuditLog({ call }: { call: Call }) {
+  const [rows, setRows] = useState<{ at: string; action: string; detail: string }[] | null>(null);
+  const [message, setMessage] = useState("");
+  useEffect(() => {
+    call<{ at: string; action: string; detail: string }[]>("/v1/admin/audit").then(setRows).catch((e) => setMessage(errorText(e)));
+  }, [call]);
+  return (
+    <Card>
+      <CardHeader><CardDescription>Who changed what is recorded here. Everyone shares one admin password for now, so entries show the change, not the person.</CardDescription></CardHeader>
+      <CardContent>
+        {!rows ? <p className="text-sm text-fg-2">{message || "Loading…"}</p> : (
+          <Table>
+            <TableHeader><TableRow><TableHead>When (UTC)</TableHead><TableHead>Change</TableHead><TableHead>Details</TableHead></TableRow></TableHeader>
+            <TableBody>
+              {rows.map((r, i) => (
+                <TableRow key={i}>
+                  <TableCell className="whitespace-nowrap tabular-nums">{r.at}</TableCell>
+                  <TableCell><Badge variant="secondary">{r.action}</Badge></TableCell>
+                  <TableCell className="whitespace-normal">{r.detail}</TableCell>
+                </TableRow>
+              ))}
+              {rows.length === 0 && <TableRow><TableCell colSpan={3} className="py-8 text-center text-fg-2">No changes yet.</TableCell></TableRow>}
+            </TableBody>
+          </Table>
+        )}
+      </CardContent>
+    </Card>
+  );
+}
+
+type Setting = { key: string; value: string; default: string; saved: boolean; help: string; options: string[] | null };
+type Call = <T>(path: string, init?: RequestInit) => Promise<T>;
+
+const GROUPS: { title: string; description: string; keys: [string, string][] }[] = [
+  { title: "Voice", description: "Which service reads replies aloud, and with which voice. Plans without the AI voice always use the device's voice.",
+    keys: [["tts_provider", "Voice service"], ["plivo_voice", "Plivo voice (English)"], ["plivo_voice_hindi", "Plivo voice (Hindi)"],
+      ["azure_voice", "Azure voice (English)"], ["azure_voice_hindi", "Azure voice (Hindi)"], ["azure_rate", "Azure speed"]] },
+  { title: "AI", description: "OpenAI models. A wrong name stops conversations and scoring, so test after changing.",
+    keys: [["openai_model", "Chat model"], ["openai_stt_model", "Speech-to-text model"]] },
+  { title: "Messages to learners", description: "Shown at the top of web and mobile. Maintenance mode pauses practice for everyone except admin.",
+    keys: [["announcement", "Announcement banner"], ["maintenance_mode", "Maintenance mode"], ["maintenance_message", "Maintenance message"]] },
+  { title: "Mobile app updates", description: "Compared with the version of the installed app. Raise these after publishing a new build.",
+    keys: [["min_app_version", "Required version (force update)"], ["latest_app_version", "Latest version (optional update)"],
+      ["app_update_url", "Update link"]] },
+  { title: "Limits", description: "Bigger limits cost more AI and voice time.",
+    keys: [["session_turns", "Replies per role-play or coach session"], ["resume_max_mb", "Resume size (MB)"], ["resume_max_pages", "Resume pages read"],
+      ["word_chain_turn_seconds", "Word Chain seconds per turn"], ["daily_word_tries", "Daily Word tries"], ["requests_per_minute", "Requests per learner per minute"]] },
+  { title: "XP rewards", description: "How much XP each achievement earns.",
+    keys: [["xp_daily_word_bonus", "Daily Word sentence bonus"], ["xp_word_chain_win", "Word Chain win bonus"], ["xp_quiz_correct", "Per correct quiz answer"],
+      ["twister_pass_mark", "Tongue twister pass mark (%)"]] },
+];
+// Two columns: voice and messages on the left, numbers on the right.
+const COLUMNS = [["Voice", "Messages to learners", "Mobile app updates"], ["AI", "Limits", "XP rewards"]];
+
+/** Settings learners feel at once (voice, AI models, session length). Saved values apply within a minute, no redeploy. */
+function AppSettings({ call }: { call: Call }) {
+  const [rows, setRows] = useState<Setting[] | null>(null);
+  const [draft, setDraft] = useState<Record<string, string>>({});
+  const [message, setMessage] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [sample, setSample] = useState("Hello! Let's practise speaking English together. Aaj hum interview ki practice karenge.");
+
+  useEffect(() => {
+    call<Setting[]>("/v1/admin/settings").then(setRows).catch((e) => setMessage(errorText(e)));
+  }, [call]);
+
+  if (!rows) return <p role="status" className="text-sm text-fg-2">{message || "Loading settings…"}</p>;
+  const byKey = Object.fromEntries(rows.map((r) => [r.key, r]));
+  const value = (k: string) => draft[k] ?? byKey[k]?.value ?? "";
+  const changed = Object.keys(draft).filter((k) => draft[k] !== byKey[k]?.value);
+
+  async function save(body: Record<string, string>, done: string) {
+    setBusy(true);
+    setMessage("");
+    try {
+      setRows(await call<Setting[]>("/v1/admin/settings", { method: "PUT", body: JSON.stringify(body) }));
+      setDraft({});
+      setMessage(done);
+    } catch (e) {
+      setMessage(errorText(e));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function testVoice() {
+    setBusy(true);
+    setMessage("");
+    try {
+      const r = await call<{ audio: string | null; note: string | null }>("/v1/admin/voice-test", { method: "POST", body: JSON.stringify({ text: sample }) });
+      if (r.audio) playAudio(r.audio);
+      else playAudio(null, sample); // browser setting: this is what learners hear
+      setMessage(r.note ?? "Playing the saved voice.");
+    } catch (e) {
+      setMessage(errorText(e));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="flex flex-col gap-5">
+      <div className="grid items-start gap-5 lg:grid-cols-2">
+        {COLUMNS.map((titles) => GROUPS.filter((g) => titles.includes(g.title))).map((column, c) => (
+          <div key={c} className="flex flex-col gap-5">
+          {column.map((g) => (
+          <Card key={g.title}>
+            <CardHeader>
+              <CardTitle>{g.title}</CardTitle>
+              <CardDescription>{g.description}</CardDescription>
+            </CardHeader>
+            <CardContent className="flex flex-col gap-4">
+              {g.keys.map(([k, label]) => {
+                const row = byKey[k];
+                if (!row) return null;
+                const id = `setting-${k}`;
+                const isDefault = value(k) === row.default;
+                return (
+                  <div key={k} className="flex flex-col gap-1.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <Label htmlFor={id}>{label}</Label>
+                      {row.saved && (
+                        <button type="button" disabled={busy} onClick={() => save({ [k]: "" }, `${label} is back to the default.`)}
+                          className="inline-flex items-center gap-1 text-xs font-medium text-link hover:underline disabled:opacity-50">
+                          <RotateCcw size={12} aria-hidden />Use default
+                        </button>
+                      )}
+                    </div>
+                    {row.options ? (
+                      <select id={id} value={value(k)} onChange={(e) => setDraft({ ...draft, [k]: e.target.value })}
+                        className="h-10 cursor-pointer rounded-input border border-input bg-surface px-3 text-sm">
+                        {row.options.map((o) => <option key={o} value={o}>{o}</option>)}
+                      </select>
+                    ) : (
+                      <Input id={id} value={value(k)} onChange={(e) => setDraft({ ...draft, [k]: e.target.value })}
+                        inputMode={/^\d+$/.test(row.default) ? "numeric" : undefined} className={/^\d+$/.test(row.default) || k.includes("voice") || k.includes("model") ? "font-mono text-sm" : "text-sm"} />
+                    )}
+                    <span className="text-xs text-fg-2">{row.help}{!isDefault && <> Default: <code>{row.default || "(empty)"}</code>.</>}</span>
+                  </div>
+                );
+              })}
+              {g.title === "Voice" && (
+                <div className="flex flex-col gap-2 rounded-tile bg-raised p-4">
+                  <Label htmlFor="voice-sample">Test the saved voice</Label>
+                  <Input id="voice-sample" value={sample} maxLength={200} onChange={(e) => setSample(e.target.value)} />
+                  <Button type="button" variant="secondary" disabled={busy || !sample.trim() || changed.length > 0} onClick={testVoice} className="self-start">
+                    <Play />Play sample
+                  </Button>
+                  {changed.length > 0 && <span className="text-xs text-fg-2">Save your changes first; the test uses saved settings.</span>}
+                </div>
+              )}
+            </CardContent>
+          </Card>
+          ))}
+          </div>
+        ))}
+      </div>
+
+      <div className="sticky bottom-4 flex flex-wrap items-center gap-3 rounded-card border border-line bg-surface p-4 shadow-card">
+        <Button disabled={busy || changed.length === 0} onClick={() => save(Object.fromEntries(changed.map((k) => [k, draft[k]])), "Settings saved. Learners get them within a minute.")}>
+          {busy ? <LoaderCircle className="animate-spin" /> : <Check />}Save {changed.length > 0 ? `${changed.length} change${changed.length === 1 ? "" : "s"}` : "changes"}
+        </Button>
+        {changed.length > 0 && <Button variant="ghost" disabled={busy} onClick={() => setDraft({})}>Discard</Button>}
+        <p role="status" aria-live="polite" className="text-sm text-fg-2">{message}</p>
+      </div>
+    </div>
   );
 }
 

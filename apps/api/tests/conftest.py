@@ -12,7 +12,7 @@ import pytest
 from psycopg.conninfo import make_conninfo
 from fastapi.testclient import TestClient
 
-from app import auth, azure_speech, daily_word, db, llm
+from app import auth, azure_speech, daily_word, db, llm, settings
 from app.main import app
 
 
@@ -93,6 +93,7 @@ def fresh_db(monkeypatch):
     monkeypatch.delenv("SUPABASE_SECRET_KEY", raising=False)
     db.init()
     auth._hits.clear()
+    settings.clear_cache()
 
 
 @pytest.fixture
