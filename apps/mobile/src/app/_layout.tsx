@@ -1,5 +1,5 @@
-import { InstrumentSerif_400Regular_Italic } from "@expo-google-fonts/instrument-serif";
-import { Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold, Inter_800ExtraBold, useFonts } from "@expo-google-fonts/inter";
+import { Fredoka_600SemiBold, Fredoka_700Bold } from "@expo-google-fonts/fredoka";
+import { Nunito_400Regular, Nunito_600SemiBold, Nunito_700Bold, Nunito_800ExtraBold, useFonts } from "@expo-google-fonts/nunito";
 import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
@@ -15,7 +15,7 @@ SplashScreen.preventAutoHideAsync();
 
 export default function Root() {
   const [fonts] = useFonts({
-    Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold, Inter_800ExtraBold, InstrumentSerif_400Regular_Italic,
+    Nunito_400Regular, Nunito_600SemiBold, Nunito_700Bold, Nunito_800ExtraBold, Fredoka_600SemiBold, Fredoka_700Bold,
   });
   const [themeReady, setThemeReady] = useState(false);
   useEffect(() => void loadTheme().finally(() => setThemeReady(true)), []);
@@ -103,6 +103,7 @@ function Gate({ fonts, theme }: { fonts: boolean; theme: string }) {
         <Stack.Screen name="support" />
       </Stack.Protected>
       <Stack.Screen name="auth-callback" />
+      <Stack.Screen name="legal" />
     </Stack>
   );
 }
@@ -115,11 +116,11 @@ function Starting() {
     return () => clearTimeout(t);
   }, []);
   return (
-    <View style={{ flex: 1, backgroundColor: "#14432F", alignItems: "center", justifyContent: "center", gap: 28 }}>
-      <StatusBar style="light" />
-      <Image source={require("../../assets/images/splash-icon.png")} style={{ width: 76, height: 71 }} resizeMode="contain" />
-      <ActivityIndicator size="small" color="#FFFFFF" />
-      <Body style={{ color: "#FFFFFF", opacity: slow ? 0.8 : 0, textAlign: "center", paddingHorizontal: 32 }}>
+    <View style={{ flex: 1, backgroundColor: "#FFF8EC", alignItems: "center", justifyContent: "center", gap: 28 }}>
+      <StatusBar style="dark" />
+      <Image source={require("../../assets/images/splash-icon.png")} style={{ width: 220, height: 220 }} resizeMode="contain" />
+      <ActivityIndicator size="small" color="#2B2A33" />
+      <Body style={{ color: "#2B2A33", opacity: slow ? 0.8 : 0, textAlign: "center", paddingHorizontal: 32 }}>
         Still loading — this can take a few seconds on a slow connection.
       </Body>
     </View>

@@ -223,7 +223,7 @@ const s = themed(() => StyleSheet.create({
   segItem: { paddingHorizontal: 20, paddingVertical: 10, borderRadius: 999 },
   segText: { fontFamily: F.semibold, fontSize: 17, color: C.muted },
   hero: { backgroundColor: C.peachSoft, borderRadius: 22, padding: 28, gap: 8, overflow: "hidden" },
-  ring: { position: "absolute", right: -70, top: -50, width: 170, height: 170, borderRadius: 85, borderWidth: 30, borderColor: "#F6C3A8" },
+  ring: { position: "absolute", right: -70, top: -50, width: 170, height: 170, borderRadius: 85, borderWidth: 30, borderColor: C.peachSoft },
   heroTitle: { fontFamily: F.extrabold, fontSize: 30, lineHeight: 34, letterSpacing: -1, color: C.ink },
   panel: { backgroundColor: C.surface, borderRadius: 22, marginHorizontal: 12, marginBottom: 4, padding: 20, alignItems: "center", gap: 14,
     shadowColor: "#000", shadowOpacity: 0.06, shadowRadius: 16, elevation: 6 },

@@ -6,6 +6,7 @@ import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { useSession } from "@/lib/session";
 import { C, F, themed } from "@/lib/theme";
 import { ACTIVITIES, ActivityCard, groupTone, type Group } from "./Activities";
+import { Mascot } from "./Brand";
 import { H1, IconTile, Muted, RoundButton, Screen, s as ui } from "./ui";
 
 export const TWISTER_LEVEL_KEY = "twister-unlocked";
@@ -43,6 +44,7 @@ export function PracticeList({ title, initial = "All" }: { title: string; initia
           <H1 style={{ fontSize: 30 }}>{title}</H1>
           <Muted>Speaking, games and tests, all in one place.</Muted>
         </View>
+        <Mascot pose="sit" width={64} style={{ alignSelf: "flex-end", marginBottom: -8 }} />
         <RoundButton icon={query === null ? Search : X} label={query === null ? "Search" : "Close search"} onPress={() => setQuery(query === null ? "" : null)} />
       </View>
 

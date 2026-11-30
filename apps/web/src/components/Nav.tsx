@@ -4,10 +4,11 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
-import { Flame, LogOut, Mic, Moon, Search, Settings, Sun, Zap, type LucideIcon } from "lucide-react";
+import { Flame, LogOut, Moon, Search, Settings, Sun, Zap, type LucideIcon } from "lucide-react";
 import { getMe, signOut, useToken, type User } from "@/lib/api";
 import { toggleTheme, useTheme } from "@/lib/theme";
 import { Avatar, cn, Pill, Tooltip } from "@/components/ui";
+import { BrandMark } from "./Brand";
 import { NAV, openPalette } from "./navItems";
 
 // Short numbers so they fit beside an icon in the 56px rail: 1250 -> "1.3k".
@@ -75,9 +76,7 @@ function TopNav() {
     <header className="sticky top-3 z-40 px-3 pt-3 sm:px-6">
       <div className="mx-auto flex h-16 max-w-[1200px] items-center gap-4 rounded-full border border-line bg-surface/80 pr-2 pl-3 shadow-card backdrop-blur-xl sm:pl-4">
         <Link href="/" aria-label="Rakkoon home" className="group flex items-center gap-2.5 font-semibold tracking-[-0.01em]">
-          <span className="grid size-10 place-items-center rounded-full bg-linear-to-br from-hero to-hero-2 text-mint transition duration-300 group-hover:scale-110 group-hover:-rotate-12">
-            <Mic size={20} aria-hidden />
-          </span>
+          <BrandMark size={40} className="rounded-full transition duration-300 group-hover:scale-110 group-hover:-rotate-12" />
           <span className="hidden sm:inline">Rakkoon</span>
         </Link>
         <nav aria-label="Main" className="mx-auto hidden items-center gap-1 md:flex">
@@ -124,12 +123,7 @@ function ThemeButton({ className }: { className?: string }) {
   );
 }
 
-/** Logo mark: the green mic circle used across the app. */
-const Brand = () => (
-  <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-linear-to-br from-hero to-hero-2 text-mint shadow-card">
-    <Mic size={18} strokeWidth={2.4} aria-hidden />
-  </span>
-);
+const Brand = () => <BrandMark size={36} />;
 
 /** One sidebar link: icon + label. Below 1280px only the icon shows, with a tooltip. */
 function SideLink({ icon: I, label, href, active, onClick }: { icon: LucideIcon; label: string; href?: string; active?: boolean; onClick?: () => void }) {
@@ -197,7 +191,7 @@ function Sidebar({ pathname, user }: { pathname: string; user: User | null }) {
             </Tooltip>
             <Tooltip label={`${user.xp} XP`} className="xl:hidden">
               <span className="flex items-center gap-1.5 rounded-lg px-2 py-1 text-xs font-bold tabular-nums xl:bg-raised">
-                <Zap size={14} className="text-[#d97706]" aria-hidden />{compact(user.xp)}<span className="sr-only"> XP</span>
+                <Zap size={14} className="text-accent-fg" aria-hidden />{compact(user.xp)}<span className="sr-only"> XP</span>
                 <span className="hidden font-medium text-fg-2 xl:inline" aria-hidden>XP</span>
               </span>
             </Tooltip>

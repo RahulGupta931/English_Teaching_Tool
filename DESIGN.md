@@ -56,7 +56,7 @@ This document replaces the old "ChatBubble" green system that is described in `a
 | `link` | `#2B2A33` + underline | — | Links are ink with an underline, not blue |
 | `ring` | `#2B2A33` | — | Focus ring: 2px, with a 2px offset |
 | `scrim` | `rgb(43 42 51 / 0.4)` | — | Modal backdrop |
-| `chat-sent` | `#2B2A33` (text `#FFFFFF`) | — | The user's own messages |
+| `chat-sent` | `#FDB913` (text `#2B2A33`) | — | The user's own messages |
 | `chat-received` | `#F4EEE3` (text `#2B2A33`) | — | Coach messages |
 
 ### 2.3 Semantic tokens: Night
@@ -198,7 +198,7 @@ The track is `line` and the fill is `accent` (Spark), 10px tall with an `r-full`
 
 ### Chat bubbles
 
-Sent bubbles are ink with white text and corners of 20/20/6/20. Received bubbles use `chat-received` with ink text and corners of 20/20/20/6. Max width is 80%.
+Sent bubbles are Spark with ink text and corners of 20/20/6/20. Received bubbles use `chat-received` with ink text and corners of 20/20/20/6. Max width is 80%.
 
 ### Answer feedback
 
@@ -235,7 +235,7 @@ Rules:
 - Never recolor, stretch, rotate or add effects to the mascot.
 - Use the transparent version of the logo on cream or night backgrounds. Use the white-background version only in places where transparency isn't supported, such as app-store screenshots and email.
 - Minimum sizes are 96px for the mascot and 120px wide for the full logo.
-- The app icon is the mascot head only (no wordmark) on a Spark `#FDB913` background.
+- The app icon is the mascot bust only (no wordmark) on a cream `#FFF8EC` background, because the yellow sparks vanish on Spark. The splash shows the full logo on cream. Regenerate both with `python apps/mobile/assets/brand/make-icons.py`.
 
 ### Mascot voice (microcopy)
 
@@ -289,7 +289,7 @@ The token names stay where they are, so the migration only swaps values. Web tok
 | `--hero-from` / `--hero-to` | `green` / `green2` | `#2B2A33` / `#3A3844` | same |
 | `--link` | `blue` | `#2B2A33` | `#F4EEE3` |
 | `--danger` | `red` | `#D92D20` | `#F87171` |
-| `--chat-sent` | `chatSent` | `#2B2A33` | `#F4EEE3` |
+| `--chat-sent` | `chatSent` | `#FDB913` | `#FDB913` |
 | `--chat-received` | `chatReceived` | `#F4EEE3` | `#2F2D38` |
 | `--ring` | — | `#2B2A33` | `#FDB913` |
 

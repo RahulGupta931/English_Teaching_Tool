@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { errorText, finishPasswordRecovery, postJson } from "@/lib/api";
 import { authConfigured, supabase } from "@/lib/supabase";
@@ -119,6 +120,10 @@ export function SignIn() {
             <button type="button" onClick={() => setMode("signin")} className="cursor-pointer text-sm font-semibold text-link hover:underline">Back to sign in</button>
           )}
           <p className="flex items-center gap-2 text-xs text-fg-3"><ShieldCheck size={14} aria-hidden />Your recordings are scored and then deleted. They are never stored.</p>
+          <p className="text-xs text-fg-3">
+            By continuing you agree to our <Link href="/terms" className="text-link hover:underline">Terms & Conditions</Link> and{" "}
+            <Link href="/privacy" className="text-link hover:underline">Privacy Policy</Link>.
+          </p>
         </CardFooter>
       </form>
     </Card>

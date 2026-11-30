@@ -85,6 +85,6 @@ const s = themed(() => StyleSheet.create({
   tileValue: { fontFamily: F.bold, fontSize: 15, color: C.ink },
   badge: { fontFamily: F.semibold, fontSize: 12, color: C.muted },
   track: { height: 7, borderRadius: 4, backgroundColor: C.grey, overflow: "hidden" },
-  fill: { height: 7, borderRadius: 4, backgroundColor: C.progress },
+  fill: { height: 7, borderRadius: 4, backgroundColor: C.mint },
   bullet: { width: 6, height: 6, borderRadius: 3, backgroundColor: C.mint, marginTop: 6 },
 }));

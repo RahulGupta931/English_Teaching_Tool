@@ -1,7 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
-import { ArrowLeft, CheckCircle2, Clock, LifeBuoy, LoaderCircle, MessageSquarePlus, Mic, Send } from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { ArrowLeft, CheckCircle2, Clock, LifeBuoy, LoaderCircle, MessageSquarePlus, Send } from "lucide-react";
+import { BrandMark, Mascot } from "@/components/Brand";
 import { Avatar, EmptyState, IconTile, Page, PageHeader, Pill, Skeleton, cn } from "@/components/ui";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -10,6 +11,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { api, errorText, getMe, postJson, useRequireLogin, type User } from "@/lib/api";
 import { CATEGORIES, STATUS, categoryIcon, categoryLabel, when, type Ticket, type TicketSummary } from "@/lib/support";
+import { usePoll } from "@/lib/usePoll";
 
 type View = number | { topic: string } | null; // an open request, the form (with its topic), or nothing
 
@@ -25,6 +27,7 @@ export default function Support() {
     api<TicketSummary[]>("/v1/support/tickets").then(setTickets).catch((e) => setMessage(errorText(e)));
   }, []);
   useEffect(load, [load]);
+  usePoll(load, 15_000); // statuses and "new reply" dots update without a reload
   useEffect(() => void getMe<{ user: User }>().then((r) => setMe(r.user)).catch(() => {}), []);
 
   if (!tickets) {
@@ -77,7 +80,7 @@ export default function Support() {
 
           <div className={cn("lg:col-span-7", view === null && "max-lg:hidden")}>
             {view === null ? (
-              <EmptyState icon={LifeBuoy} title="Pick a request" text="Choose a request to read the replies, or start a new one." />
+              <EmptyState mascot icon={LifeBuoy} title="Pick a request" text="Choose a request to read the replies, or start a new one." />
             ) : typeof view === "object" ? (
               <NewRequest key={view.topic} topic={view.topic} onBack={() => setView(null)} onCreated={(t) => { load(); setView(t.id); }} />
             ) : (
@@ -94,7 +97,10 @@ export default function Support() {
 function Topics({ onPick }: { onPick: (topic: string) => void }) {
   return (
     <section aria-labelledby="topics-heading" className="flex flex-col gap-4">
-      <h2 id="topics-heading" className="text-lg font-semibold">How can we help?</h2>
+      <div className="flex items-end justify-between gap-4">
+        <h2 id="topics-heading" className="text-lg font-semibold">How can we help?</h2>
+        <Mascot className="-mb-4 w-24 sm:w-28" />
+      </div>
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {CATEGORIES.map((c) => (
           <button key={c.value} type="button" onClick={() => onPick(c.value)}
@@ -209,11 +215,7 @@ function NewRequest({ topic, onBack, onCreated }: { topic: string; onBack: () =>
   );
 }
 
-const SupportMark = () => (
-  <span className="grid size-8 shrink-0 place-items-center rounded-full bg-linear-to-br from-hero to-hero-2 text-mint" aria-hidden>
-    <Mic size={15} strokeWidth={2.4} />
-  </span>
-);
+const SupportMark = () => <BrandMark size={32} className="rounded-full" />;
 
 function Thread({ id, me, onBack, onChanged }: { id: number; me: User | null; onBack: () => void; onChanged: () => void }) {
   const [ticket, setTicket] = useState<Ticket | null>(null);
@@ -221,9 +223,20 @@ function Thread({ id, me, onBack, onChanged }: { id: number; me: User | null; on
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
-  useEffect(() => {
+  const load = useCallback(() => {
     api<Ticket>(`/v1/support/tickets/${id}`).then(setTicket).catch((e) => setError(errorText(e)));
   }, [id]);
+  useEffect(load, [load]);
+  usePoll(load, 4_000); // live chat: support's replies appear within a few seconds
+
+  // When a new message arrives (not on first load), bring it into view.
+  const end = useRef<HTMLLIElement>(null);
+  const count = useRef(0);
+  useEffect(() => {
+    const n = ticket?.messages.length ?? 0;
+    if (count.current && n > count.current) end.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    count.current = n;
+  }, [ticket?.messages.length]);
 
   async function act(path: string, data: unknown) {
     setBusy(true);
@@ -281,7 +294,10 @@ function Thread({ id, me, onBack, onChanged }: { id: number; me: User | null; on
               <CheckCircle2 size={13} aria-hidden />This request is closed.
             </li>
           )}
+          <li ref={end} aria-hidden />
         </ol>
+        {/* Screen readers hear new replies as they arrive. */}
+        <p className="sr-only" aria-live="polite">{ticket.messages.at(-1)?.author === "admin" ? `Support replied: ${ticket.messages.at(-1)?.body}` : ""}</p>
 
         <form onSubmit={(e) => { e.preventDefault(); act(`/v1/support/tickets/${id}/messages`, { message: reply }); }}
           className="flex flex-col gap-3 rounded-tile border border-line bg-raised/40 p-3">

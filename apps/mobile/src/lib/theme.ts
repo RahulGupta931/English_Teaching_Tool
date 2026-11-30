@@ -1,76 +1,80 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useSyncExternalStore } from "react";
 
-// ChatBubble design system: green primary (#22C55E), purple tertiary, white background, #F3F4F6 surfaces.
-// Night follows the web app's Night theme (apps/web/src/styles/theme.css).
+// Rakkoon design system (DESIGN.md): ink #2B2A33, cream #FFF8EC, Spark yellow #FDB913, Blush pink #F26B7A.
+// Legacy names: mint = Spark yellow, purple/peach = Blush pink, green/green2 = ink. Night mirrors apps/web/src/styles/theme.css.
 const DAY = {
-  bg: "#FFFFFF",
-  surface: "#F3F4F6", // cards, lists, inputs
-  ink: "#111827", // headings, body text and dark buttons
-  muted: "#4B5563",
-  line: "#E5E7EB",
-  green: "#14532D", // gradient start
-  green2: "#166534", // gradient end
-  mint: "#22C55E",
-  mintSoft: "#DCFCE7",
-  mintTile: "#86EFAC", // mint used as a card/tile background (dark green at night)
-  halo: "#BBF7D0",
-  peach: "#C084FC",
-  peachSoft: "#F3E8FF",
-  grey: "#E5E7EB",
-  absent: "#D1D5DB",
-  progress: "#16A34A",
-  red: "#EF4444",
-  redText: "#DC2626",
-  redSoft: "#FEE2E2",
-  onMint: "#052E16", // text on mint or peach: stays dark in both themes
-  purple: "#9333EA", // Games group and highlights (web: --coral)
-  blue: "#2563EB", // Tests group and links (web: --link)
-  blueSoft: "#DBEAFE",
-  chatSent: "#22C55E", // ChatBubble design spec: sent messages
-  chatReceived: "#F3F4F6", // received messages
+  bg: "#FFF8EC",
+  surface: "#FFFFFF", // cards, lists, inputs
+  ink: "#2B2A33", // headings, body text and dark buttons
+  muted: "#5E5866",
+  line: "#E9E1D3",
+  green: "#2B2A33", // gradient start (ink hero cards)
+  green2: "#3A3844", // gradient end
+  mint: "#FDB913", // Spark: the one main action per screen
+  mintSoft: "#FFF0C2",
+  mintTile: "#FFE08A", // Spark used as a card/tile background
+  halo: "#FFE08A",
+  peach: "#E0526A", // Blush, a touch deeper so large accent text passes 3:1 on cream
+  peachSoft: "#FDE3E6",
+  grey: "#E9E1D3",
+  absent: "#D9D1C3",
+  progress: "#8A5E00", // readable amber for text and icons on light surfaces (Spark fails as text)
+  red: "#D92D20",
+  redText: "#D92D20",
+  redSoft: "#FDE4E1",
+  onMint: "#2B2A33", // text on Spark or Blush: stays ink in both themes, never white
+  purple: "#C9304A", // Games group and highlights (web: --coral)
+  blue: "#5E5866", // Tests group (Fur); links are ink
+  blueSoft: "#EEEAF0",
+  chatSent: "#FDB913", // learner's own messages
+  chatReceived: "#F4EEE3", // coach messages
   onInk: "#FFFFFF", // text on an ink-coloured (dark button) background
-  inkIcon: "#22C55E", // icon on an ink-coloured button (green at night, when the button is light)
-  night: "#0C1512", // JAM screens
-  nightCard: "#19211E",
-  onDark: "#F0FDF4",
-  onDarkMuted: "#BBF7D0",
+  inkIcon: "#FDB913", // icon on an ink-coloured button
+  night: "#1A1920", // JAM screens
+  nightCard: "#24232C",
+  onDark: "#FFF8EC",
+  onDarkMuted: "#D9D1DC",
+  sticker: "#2B2A33", // solid offset shadow under filled buttons
 };
 
 const NIGHT: typeof DAY = {
   ...DAY,
-  bg: "#0B0F14",
-  surface: "#1F2937",
-  ink: "#F9FAFB",
-  muted: "#9CA3AF",
-  line: "#374151",
-  mintSoft: "#052E16",
-  mintTile: "#166534",
-  halo: "#166534",
-  peachSoft: "#3B0764",
-  grey: "#374151",
-  absent: "#4B5563",
-  progress: "#4ADE80",
+  bg: "#1A1920",
+  surface: "#24232C",
+  ink: "#F4EEE3",
+  muted: "#B4AAB8",
+  line: "#3A3844",
+  mintSoft: "#3A2E10",
+  mintTile: "#5C4510",
+  halo: "#5C4510",
+  peachSoft: "#3A1E24",
+  grey: "#3A3844",
+  absent: "#5E5866",
+  progress: "#FDB913",
+  red: "#F87171",
   redText: "#F87171",
   redSoft: "#450A0A",
-  chatReceived: "#1F2937",
-  onInk: "#0B0F14",
-  purple: "#D8B4FE",
-  blue: "#60A5FA",
-  blueSoft: "#172554",
-  inkIcon: "#166534",
+  chatReceived: "#2F2D38",
+  onInk: "#1A1920",
+  purple: "#FF8A97",
+  blue: "#B4AAB8",
+  blueSoft: "#2F2D38",
+  inkIcon: "#2B2A33",
+  sticker: "#000000",
 };
 
 /** The live palette. Its values change in place when the theme switches; the root layout then re-renders every screen. */
 export const C = { ...DAY };
 
 export const F = {
-  regular: "Inter_400Regular",
-  medium: "Inter_500Medium",
-  semibold: "Inter_600SemiBold",
-  bold: "Inter_700Bold",
-  extrabold: "Inter_800ExtraBold",
-  serif: "InstrumentSerif_400Regular_Italic",
+  regular: "Nunito_400Regular",
+  medium: "Nunito_600SemiBold",
+  semibold: "Nunito_600SemiBold",
+  bold: "Nunito_700Bold",
+  extrabold: "Nunito_800ExtraBold",
+  display: "Fredoka_700Bold", // h1, big numbers
+  serif: "Fredoka_600SemiBold", // h2 and the <Em> accent (name kept from the old serif face)
 };
 
 export type ThemeName = "day" | "night";

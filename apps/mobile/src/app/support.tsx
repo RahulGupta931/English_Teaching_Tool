@@ -1,10 +1,12 @@
 import { useFocusEffect } from "expo-router";
-import { Bug, CheckCircle2, CircleHelp, Clock, CreditCard, Lightbulb, Mic, Send, UserRound, type LucideIcon } from "lucide-react-native";
+import { Bug, CheckCircle2, CircleHelp, Clock, CreditCard, Lightbulb, Send, UserRound, type LucideIcon } from "lucide-react-native";
+import { BrandMark, Mascot } from "@/components/Brand";
 import { useCallback, useState } from "react";
 import { ActivityIndicator, Image, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { Button, Card, Chip, ErrorText, Header, IconTile, Muted, Screen, s as ui } from "@/components/ui";
 import { ago } from "@/lib/activity";
 import { api, errorText, postJson } from "@/lib/api";
+import { usePoll } from "@/lib/usePoll";
 import { useSession } from "@/lib/session";
 import { C, F, themed } from "@/lib/theme";
 
@@ -36,6 +38,7 @@ export default function Support() {
   const load = useCallback(() => api<Summary[]>("/v1/support/tickets").then((t) => { setTickets(t); setError(""); })
     .catch((e) => setError(errorText(e))), []);
   useFocusEffect(useCallback(() => void load(), [load]));
+  usePoll(load, 15_000); // statuses and "new reply" markers update without pulling to refresh
 
   if (view !== null && typeof view === "object") {
     return <NewRequest topic={view.topic} onBack={() => setView(null)} onCreated={(t) => { load(); setView(t.id); }} />;
@@ -48,7 +51,9 @@ export default function Support() {
       <Header title="Help & support" />
 
       <View style={s.hero}>
-        <View style={s.heroIcon}><Mic size={22} color={C.mint} strokeWidth={2.4} /></View>
+        {/* Light disc behind the mascot: its dark paws and ears vanish against the dark card otherwise. */}
+        <View style={s.heroHalo} />
+        <Mascot width={118} style={s.heroMascot} />
         <View style={{ flex: 1, gap: 2 }}>
           <Text style={s.heroTitle}>How can we help?</Text>
           <Text style={s.heroText}>Our team usually replies within a day.</Text>
@@ -164,6 +169,7 @@ function Thread({ id, onBack }: { id: number; onBack: () => void }) {
 
   const load = useCallback(() => api<Ticket>(`/v1/support/tickets/${id}`).then(setTicket).catch((e) => setError(errorText(e))), [id]);
   useFocusEffect(useCallback(() => void load(), [load]));
+  usePoll(load, 4_000); // live chat: support's replies appear within a few seconds
 
   async function act(path: string, data: unknown) {
     setBusy(true);
@@ -201,7 +207,7 @@ function Thread({ id, onBack }: { id: number; onBack: () => void }) {
               <View key={m.id} style={[s.msgRow, mine && { flexDirection: "row-reverse" }]}>
                 {mine
                   ? (photo ? <Image source={{ uri: photo }} style={s.avatar} /> : <View style={[s.avatar, s.avatarMe]}><Text style={s.avatarText}>{me?.user.name[0]?.toUpperCase()}</Text></View>)
-                  : <View style={[s.avatar, s.avatarSupport]}><Mic size={14} color={C.mint} strokeWidth={2.4} /></View>}
+                  : <BrandMark size={30} round />}
                 <View style={[{ maxWidth: "80%", gap: 4 }, mine && { alignItems: "flex-end" }]}>
                   <Muted style={{ fontSize: 11 }}>{mine ? "You" : "Rakkoon support"} · {ago(m.created_at)}</Muted>
                   <View style={[s.bubble, mine ? s.mine : s.theirs]}>
@@ -237,8 +243,10 @@ function Thread({ id, onBack }: { id: number; onBack: () => void }) {
 }
 
 const s = themed(() => StyleSheet.create({
-  hero: { flexDirection: "row", alignItems: "center", gap: 14, backgroundColor: C.green, borderRadius: 22, padding: 18 },
-  heroIcon: { width: 46, height: 46, borderRadius: 15, backgroundColor: "rgba(255,255,255,0.12)", alignItems: "center", justifyContent: "center" },
+  // The mascot peeks in from the bottom-right corner; the text keeps clear of it.
+  hero: { backgroundColor: C.green, borderRadius: 22, padding: 18, paddingRight: 120, minHeight: 104, justifyContent: "center", overflow: "hidden" },
+  heroMascot: { position: "absolute", right: -8, bottom: -16 },
+  heroHalo: { position: "absolute", right: -18, bottom: -34, width: 136, height: 136, borderRadius: 68, backgroundColor: C.mint },
   heroTitle: { fontFamily: F.extrabold, fontSize: 20, color: C.onDark, letterSpacing: -0.4 },
   heroText: { fontFamily: F.regular, fontSize: 14, color: C.onDarkMuted },
   section: { fontFamily: F.bold, fontSize: 16, color: C.ink },
@@ -247,7 +255,7 @@ const s = themed(() => StyleSheet.create({
   item: { flexDirection: "row", alignItems: "flex-start", gap: 12, backgroundColor: C.surface, borderRadius: 18, padding: 12, borderWidth: 1.5, borderColor: "transparent" },
   itemFresh: { borderColor: C.mint },
   subject: { flexShrink: 1, fontFamily: F.bold, fontSize: 15, color: C.ink },
-  dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: C.progress },
+  dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: C.mint },
   meta: { fontFamily: F.medium, fontSize: 12, color: C.muted },
   label: { fontFamily: F.semibold, fontSize: 14, color: C.ink },
   multi: { minHeight: 130 },
@@ -256,7 +264,6 @@ const s = themed(() => StyleSheet.create({
   avatar: { width: 30, height: 30, borderRadius: 15 },
   avatarMe: { backgroundColor: C.green, alignItems: "center", justifyContent: "center" },
   avatarText: { fontFamily: F.bold, fontSize: 13, color: C.mint },
-  avatarSupport: { backgroundColor: C.green, alignItems: "center", justifyContent: "center" },
   bubble: { paddingHorizontal: 14, paddingVertical: 10, borderRadius: 18 },
   mine: { backgroundColor: C.mint, borderBottomRightRadius: 6 },
   theirs: { backgroundColor: C.surface, borderBottomLeftRadius: 6 },

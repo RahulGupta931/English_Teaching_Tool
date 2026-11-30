@@ -6,6 +6,7 @@
 
 import Link from "next/link";
 import { buttonVariants } from "@/components/ui/button";
+import { Mascot } from "@/components/Brand";
 import { motion } from "framer-motion";
 import { useId, useState, type ComponentProps, type ReactNode } from "react";
 import type { LucideIcon } from "lucide-react";
@@ -50,7 +51,7 @@ export function PageHeader({ title, subtitle, actions }: { title: ReactNode; sub
 
 /** The one italic serif word in a headline. */
 export const Flourish = ({ children }: { children: ReactNode }) => (
-  <em className="font-serif font-normal text-coral">{children}</em>
+  <em className="font-serif not-italic text-coral">{children}</em>
 );
 
 /* ---------- Card ---------- */
@@ -360,10 +361,10 @@ export function PillBars({ data, max = 100, height = 160 }: { data: { label: str
 
 export const Skeleton = ({ className }: { className?: string }) => <div aria-hidden className={cn("shimmer rounded-tile", className)} />;
 
-export function EmptyState({ icon: I, title, text, action }: { icon: LucideIcon; title: string; text?: string; action?: ReactNode }) {
+export function EmptyState({ icon: I, title, text, action, mascot }: { icon: LucideIcon; title: string; text?: string; action?: ReactNode; mascot?: boolean }) {
   return (
     <div className="flex flex-col items-center gap-2 rounded-tile bg-raised px-4 py-8 text-center">
-      <IconTile icon={I} tone="mint" />
+      {mascot ? <Mascot pose="sit" className="w-28" /> : <IconTile icon={I} tone="mint" />}
       <p className="text-sm font-semibold">{title}</p>
       {text && <p className="max-w-xs text-xs text-fg-2">{text}</p>}
       {action}

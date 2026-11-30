@@ -1,4 +1,4 @@
-import { AudioLines, BookX, BriefcaseBusiness, Dumbbell, GraduationCap, House, LayoutGrid, LifeBuoy, Link2, ListChecks, MessagesSquare, Settings, Sparkles, Target, Timer, User, type LucideIcon } from "lucide-react";
+import { AudioLines, BookX, BriefcaseBusiness, Dumbbell, FileText, GraduationCap, House, Info, LayoutGrid, LifeBuoy, Link2, ListChecks, MessagesSquare, ReceiptText, Settings, ShieldCheck, Sparkles, Target, Timer, User, type LucideIcon } from "lucide-react";
 
 export type NavItem = { href: string; label: string; hint: string; icon: LucideIcon; rail: boolean; bar: boolean };
 
@@ -21,6 +21,10 @@ export const NAV: NavItem[] = [
   { href: "/me", label: "Me", hint: "Profile, plan and settings", icon: User, rail: true, bar: true },
   { href: "/settings", label: "Settings", hint: "Mistakes, upgrade, language, appearance, sign out", icon: Settings, rail: false, bar: false },
   { href: "/support", label: "Help & support", hint: "Report a problem or ask the team", icon: LifeBuoy, rail: false, bar: false },
+  { href: "/about", label: "About us", hint: "What Rakkoon is and who it's for", icon: Info, rail: false, bar: false },
+  { href: "/privacy", label: "Privacy Policy", hint: "What we collect and your choices", icon: ShieldCheck, rail: false, bar: false },
+  { href: "/refunds", label: "Refund Policy", hint: "When and how to get a refund", icon: ReceiptText, rail: false, bar: false },
+  { href: "/terms", label: "Terms & Conditions", hint: "The rules for using Rakkoon", icon: FileText, rail: false, bar: false },
 ];
 
 export const OPEN_PALETTE = "open-palette";

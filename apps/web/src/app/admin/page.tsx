@@ -11,6 +11,8 @@ import { Label } from "@/components/ui/label";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { API_URL, api, errorText, playAudio } from "@/lib/api";
 import { SupportDesk } from "@/components/admin/Support";
+import { BrandMark, BrandWordmark } from "@/components/Brand";
+import { usePoll } from "@/lib/usePoll";
 import { UserPanel } from "@/components/admin/UserPanel";
 
 type Plan = {
@@ -121,6 +123,17 @@ export default function Admin() {
     [token],
   );
 
+  // Requests waiting for a reply: shown on the Support tab and in the browser tab title, on every admin tab.
+  const [needsReply, setNeedsReply] = useState(0);
+  const checkSupport = useCallback(() => {
+    if (token) call<{ counts: { open: number } }>("/v1/admin/support?status=open").then((r) => setNeedsReply(r.counts.open)).catch(() => {});
+  }, [call, token]);
+  useEffect(checkSupport, [checkSupport]);
+  usePoll(checkSupport, 20_000);
+  useEffect(() => {
+    document.title = needsReply ? `(${needsReply}) Admin · Rakkoon` : "Admin · Rakkoon";
+  }, [needsReply]);
+
   useEffect(() => {
     if (!token) return;
     Promise.all([
@@ -222,7 +235,8 @@ export default function Admin() {
         <Card>
           <form onSubmit={signIn} className="flex flex-col gap-(--card-spacing)">
             <CardHeader>
-              <span className="text-xs font-semibold tracking-wider text-accent-fg uppercase">Admin</span>
+              <BrandWordmark size={96} className="mb-1" />
+              <span className="text-xs font-semibold tracking-wider text-accent-fg uppercase">Rakkoon Admin</span>
               <CardTitle className="text-2xl">Sign in</CardTitle>
             </CardHeader>
             <CardContent className="flex flex-col gap-4">
@@ -247,8 +261,8 @@ export default function Admin() {
   return (
     <Page>
       <PageHeader
-        title="Admin"
-        subtitle="Manage learners, plans and payments."
+        title={<span className="flex items-center gap-3"><BrandMark size={44} />Rakkoon Admin</span>}
+        subtitle="Manage learners, plans, payments and support requests."
         actions={<>
           <ButtonLink href="/" variant="ghost" icon={ExternalLink}>View site</ButtonLink>
           <Button variant="secondary" onClick={() => saveToken(null)}><LogOut />Sign out</Button>
@@ -264,7 +278,7 @@ export default function Admin() {
       </div>
 
       <Tabs label="Admin sections" value={tab} onChange={setTab}
-        tabs={[{ value: "users", label: `Users (${users.length})` }, { value: "plans", label: `Plans (${plans.length})` }, { value: "payments", label: `Payments (${payments.length})` }, { value: "support", label: "Support" }, { value: "settings", label: "Settings" }, { value: "log", label: "Activity log" }, { value: "system", label: "System" }]} />
+        tabs={[{ value: "users", label: `Users (${users.length})` }, { value: "plans", label: `Plans (${plans.length})` }, { value: "payments", label: `Payments (${payments.length})` }, { value: "support", label: needsReply ? `Support (${needsReply} new)` : "Support" }, { value: "settings", label: "Settings" }, { value: "log", label: "Activity log" }, { value: "system", label: "System" }]} />
       <p role="status" aria-live="polite" className="text-sm font-medium text-fg-2 empty:hidden">{message}</p>
 
       {tab === "users" ? (

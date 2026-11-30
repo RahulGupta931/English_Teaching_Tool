@@ -1,5 +1,6 @@
 import { useLocalSearchParams } from "expo-router";
-import { Check, Eye, EyeOff, Mail, Mic, ShieldCheck } from "lucide-react-native";
+import { Check, Eye, EyeOff, Mail, ShieldCheck } from "lucide-react-native";
+import { BrandMark } from "@/components/Brand";
 import { useState } from "react";
 import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { BackButton, Button, Card, ErrorText, H1, Muted, Screen, s as ui } from "@/components/ui";
@@ -115,7 +116,7 @@ export default function SignIn() {
     <Screen scroll style={{ gap: 16 }}>
       <BackButton />
       <View style={{ alignItems: "center", gap: 10 }}>
-        <View style={s.logo}><Mic size={26} color={C.mint} strokeWidth={2.2} /></View>
+        <BrandMark size={64} />
         <H1 style={{ fontSize: 26, textAlign: "center" }}>
           {mode === "signup" ? "Create your account" : mode === "forgot" ? "Reset your password" : "Welcome back"}
         </H1>
@@ -223,7 +224,6 @@ function Rule({ ok, text }: { ok: boolean; text: string }) {
 }
 
 const s = themed(() => StyleSheet.create({
-  logo: { width: 56, height: 56, borderRadius: 18, backgroundColor: C.green, alignItems: "center", justifyContent: "center" },
   mailIcon: { width: 60, height: 60, borderRadius: 30, backgroundColor: C.mint, alignItems: "center", justifyContent: "center" },
   bold: { fontFamily: F.bold, color: C.ink },
   tabs: { flexDirection: "row", backgroundColor: C.grey, borderRadius: 999, padding: 4 },

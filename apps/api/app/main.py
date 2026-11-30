@@ -5,7 +5,7 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from app import admin, coach, daily_word, db, jam, payments, placement, quiz, roleplay, settings, support, tongue_twister, users, word_chain
+from app import admin, coach, daily_word, db, jam, legal, payments, placement, quiz, roleplay, settings, support, tongue_twister, users, word_chain
 from app.errors import NoSpeechDetected, ProviderFailed, ProviderUnavailable
 
 
@@ -17,8 +17,9 @@ async def lifespan(_: FastAPI):
 
 app = FastAPI(title="English Learning API", lifespan=lifespan)
 
-# Paths that keep working during maintenance: admin (to turn it off), health checks, the config the apps poll, and support.
-OPEN_IN_MAINTENANCE = ("/v1/admin", "/v1/health", "/v1/app-config", "/v1/payments/webhook", "/v1/support")
+# Paths that keep working during maintenance: admin (to turn it off), health checks, the config the apps poll,
+# support, and the legal pages.
+OPEN_IN_MAINTENANCE = ("/v1/admin", "/v1/health", "/v1/app-config", "/v1/payments/webhook", "/v1/support", "/v1/legal")
 
 
 @app.middleware("http")  # registered before CORS, so CORS wraps it and the 503 still reaches the browser
@@ -37,7 +38,7 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
-for module in (users, placement, roleplay, coach, jam, daily_word, word_chain, tongue_twister, quiz, payments, admin, support):
+for module in (users, placement, roleplay, coach, jam, daily_word, word_chain, tongue_twister, quiz, payments, admin, support, legal):
     app.include_router(module.router)
 app.include_router(support.admin_router)
 

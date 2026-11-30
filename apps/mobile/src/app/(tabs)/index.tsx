@@ -3,6 +3,7 @@ import { Check, ChevronRight, Flame, Megaphone, X, GraduationCap, History, Layou
 import { useCallback, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { ACTIVITIES, ActivityCard, kindIcon } from "@/components/Activities";
+import { Mascot } from "@/components/Brand";
 import { Button, Card, Chip, Em, GreenCard, H1, H2, IconTile, Label, MistakeCard, Muted, RoundButton, Screen } from "@/components/ui";
 import { ago, doneToday as doneTodayOf, KINDS, localDay, when } from "@/lib/activity";
 import type { Me } from "@/lib/api";
@@ -49,7 +50,10 @@ export default function Home() {
           <Label>{new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" })}</Label>
           <H1 style={{ fontSize: 30 }}>Hi {user.name.split(" ")[0]}!</H1>
         </View>
-        <RoundButton icon={Settings} label="Settings" onPress={() => router.push("/settings")} />
+        <View style={{ flexDirection: "row", alignItems: "flex-end", gap: 6 }}>
+          <Mascot width={72} style={{ marginBottom: -10 }} />
+          <RoundButton icon={Settings} label="Settings" onPress={() => router.push("/settings")} />
+        </View>
       </View>
 
       {!!config?.announcement && config.announcement !== hidden && (
@@ -294,7 +298,7 @@ const s = themed(() => StyleSheet.create({
   miniValue: { fontFamily: F.bold, fontSize: 16, color: C.ink },
   rowLabel: { fontFamily: F.semibold, fontSize: 14, color: C.ink },
   track: { height: 7, borderRadius: 4, backgroundColor: C.grey, overflow: "hidden" },
-  fill: { height: 7, borderRadius: 4, backgroundColor: C.progress },
+  fill: { height: 7, borderRadius: 4, backgroundColor: C.mint },
   link: { fontFamily: F.bold, fontSize: 14, color: C.blue },
   grid: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
   segment: { flexDirection: "row", backgroundColor: C.grey, borderRadius: 999, padding: 3 },

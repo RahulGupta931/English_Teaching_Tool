@@ -17,7 +17,7 @@ import { useRecorder } from "@/lib/useRecorder";
 const SCENARIOS: { id: string; title: string; text: string; icon: LucideIcon; tone: string; level: string; practise: string[] }[] = [
   { id: "interview", title: "Job Interview", text: "HR round: tell me about yourself, strengths, challenges.", icon: BriefcaseBusiness, tone: "from-hero to-hero-2 text-on-dark",
     level: "Formal", practise: ["Introducing yourself", "Talking about strengths", "Answering follow-up questions"] },
-  { id: "everyday", title: "Everyday Conversation", text: "Order food at a cafe and make small talk.", icon: Coffee, tone: "from-[#9333ea] to-[#6b21a8] text-white",
+  { id: "everyday", title: "Everyday Conversation", text: "Order food at a cafe and make small talk.", icon: Coffee, tone: "from-[#f26b7a] to-[#fda4ae] text-[#2b2a33]",
     level: "Casual", practise: ["Ordering politely", "Asking questions", "Keeping small talk going"] },
 ];
 const RESUME = { id: "resume", title: "Interview Preparation" };

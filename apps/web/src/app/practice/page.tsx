@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { BookX, Flame, Search, Sparkles, type LucideIcon } from "lucide-react";
 import { ACTIVITIES, ActivityCard, GROUP_TONE, KIND_FOR_HREF, type Group } from "@/components/Activities";
 import { EmptyState, IconTile, Page, PageHeader, Segmented } from "@/components/ui";
+import { Mascot } from "@/components/Brand";
 import { getMe, useRequireLogin } from "@/lib/api";
 
 type Filter = "All" | Group;
@@ -38,7 +39,8 @@ export default function Practice() {
 
   return (
     <Page>
-      <PageHeader title="Practice" subtitle="Speaking, games and tests, all in one place." />
+      <PageHeader title="Practice" subtitle="Speaking, games and tests, all in one place."
+        actions={<Mascot pose="run" priority className="-mb-6 hidden w-32 sm:block" />} />
 
       {/* Quick stats, so there's always something here even before you've picked a filter */}
       <div className="stagger grid gap-4 sm:grid-cols-3">

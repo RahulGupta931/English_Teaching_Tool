@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Compass } from "lucide-react";
+import { Mascot } from "@/components/Brand";
 import { ButtonLink, Page } from "@/components/ui";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
@@ -10,7 +10,7 @@ export default function NotFound() {
     <Page className="max-w-lg">
       <Card>
         <CardHeader>
-          <span className="mb-2 grid size-12 place-items-center rounded-xl bg-mint/20 text-accent-fg"><Compass size={24} aria-hidden /></span>
+          <Mascot className="mx-auto mb-2 w-32" />
           <CardTitle className="text-2xl">We couldn&apos;t find that page</CardTitle>
           <CardDescription>The link may be old or mistyped. Everything to practise is on Home and Practice.</CardDescription>
         </CardHeader>

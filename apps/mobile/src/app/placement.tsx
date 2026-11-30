@@ -83,7 +83,7 @@ export default function Placement() {
       <View style={{ flexDirection: "row", gap: 10 }}>
         {content.questions.map((_, i) => (
           <View key={i} style={{ flex: 1, gap: 6 }}>
-            <View style={[s.bar, { backgroundColor: i < recordings.length ? C.progress : i === step ? C.ink : C.absent }]} />
+            <View style={[s.bar, { backgroundColor: i < recordings.length ? C.mint : i === step ? C.ink : C.absent }]} />
             <Text style={[s.stepText, { color: i < recordings.length ? C.green2 : i === step ? C.ink : C.muted }]}>
               Question {i + 1}{i < recordings.length ? " " : ""}{i < recordings.length && <Check size={14} color={C.green2} />}
             </Text>

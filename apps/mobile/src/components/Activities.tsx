@@ -66,7 +66,7 @@ export function ActivityCard({ a, meta, full, style }: { a: Activity; meta?: str
       </View>
       <Text style={s.title} numberOfLines={2}>{a.title}</Text>
       <Muted numberOfLines={2} style={{ fontSize: 13 }}>{a.text}</Muted>
-      {meta && <Text style={s.meta}>{meta}</Text>}
+      {!!meta && <Text style={s.meta}>{meta}</Text>}
     </Pressable>
   );
 }

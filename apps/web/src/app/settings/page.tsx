@@ -99,6 +99,12 @@ export default function SettingsPage() {
             <CardHeader><CardTitle id="support-heading">Help & support</CardTitle></CardHeader>
             <CardContent>
               <ButtonLink href="/support" variant="ghost" icon={LifeBuoy} className="self-start">Contact support</ButtonLink>
+              <nav aria-label="Legal" className="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-sm">
+                <Link href="/about" className="text-link hover:underline">About us</Link>
+                <Link href="/privacy" className="text-link hover:underline">Privacy Policy</Link>
+                <Link href="/refunds" className="text-link hover:underline">Refund Policy</Link>
+                <Link href="/terms" className="text-link hover:underline">Terms & Conditions</Link>
+              </nav>
             </CardContent>
           </Card>
 

@@ -1,50 +1,50 @@
 /*
- * Design tokens, following the ChatBubble design system: green primary (#22C55E), blue for links,
- * purple as the tertiary accent, white/grey surfaces, 20px card radius, small shadows.
- * Design tokens. Day is the default theme; Night applies with <html data-theme="night">.
+ * Rakkoon design tokens (see DESIGN.md): ink #2B2A33, cream #FFF8EC, Spark yellow #FDB913, Blush pink #F26B7A.
+ * Day is the default theme; Night applies with <html data-theme="night">.
  * Components read these through Tailwind utilities (mapped in @theme below), e.g.
  * bg-surface, text-fg-2, bg-mint, text-on-mint, rounded-card.
+ * Legacy names: "mint" is now Spark yellow, "coral" is Blush pink, "peach" is the pink tint, "hero" is ink.
  */
 
 :root {
   /* Accents (both themes) */
-  --mint: #22c55e;
-  --mint-hover: #16a34a;
-  --on-mint: #052e16;
-  --hero-from: #14532d;
-  --hero-to: #166534;
-  --coral: #9333ea;
-  --peach: #f3e8ff;
-  --danger: #ef4444;
-  --rail-from: #14532d;
-  --rail-to: #0f3d22;
-  --on-dark: #f0fdf4;
-  --on-dark-2: #bbf7d0;
+  --mint: #fdb913;
+  --mint-hover: #e5a50a;
+  --on-mint: #2b2a33; /* never white on yellow */
+  --hero-from: #2b2a33;
+  --hero-to: #3a3844;
+  --coral: #c9304a; /* Blush darkened so it passes 4.5:1 as text on cream */
+  --peach: #fde3e6;
+  --danger: #d92d20;
+  --rail-from: #2b2a33;
+  --rail-to: #1a1920;
+  --on-dark: #fff8ec;
+  --on-dark-2: #d9d1dc;
 
   /* Day */
-  --bg-from: #ffffff;
-  --bg-to: #f3f4f6;
-  --bg-glow: rgb(34 197 94 / 0.06);
+  --bg-from: #fff8ec;
+  --bg-to: #fff8ec;
+  --bg-glow: rgb(253 185 19 / 0.08);
   --shell: rgb(255 255 255 / 0.7);
-  --shell-border: #e5e7eb;
+  --shell-border: #e9e1d3;
   --surface: #ffffff;
   --surface-solid: #ffffff; /* opaque card colour (lens copy) */
-  --surface-raised: #f3f4f6;
-  --surface-hover: #e5e7eb;
-  --line: rgb(17 24 39 / 0.08);
-  --fg: #111827;
-  --fg-2: #4b5563;
-  --fg-3: #6b7280; /* kept at 4.5:1 on white for 12px meta text */
-  --accent-fg: #15803d; /* mint fails as text on light surfaces, so accent text is deep green */
-  --danger-fg: #dc2626;
-  --ring: #16a34a; /* mint focus ring, darkened so it stays 3:1 on light surfaces */
-  --shadow-card: 0 1px 3px rgb(17 24 39 / 0.06);
-  --shadow-pop: 0 12px 32px rgb(17 24 39 / 0.14);
-  --scrim: rgb(17 24 39 / 0.3);
-  --track: #e5e7eb;
-  /* Chat bubbles (ChatBubble design spec): sent green, received light grey */
-  --chat-sent: #22c55e;
-  --chat-received: #f3f4f6;
+  --surface-raised: #f4eee3;
+  --surface-hover: #ece4d6;
+  --line: #e9e1d3;
+  --fg: #2b2a33;
+  --fg-2: #5e5866;
+  --fg-3: #6b6474; /* 5.7:1 on white for 12px meta text */
+  --accent-fg: #8a5e00; /* Spark fails as text on light surfaces, so accent text is deep amber */
+  --danger-fg: #d92d20;
+  --ring: #2b2a33;
+  --shadow-card: 0 1px 2px rgb(43 42 51 / 0.05);
+  --shadow-pop: 0 16px 40px rgb(43 42 51 / 0.18);
+  --shadow-sticker: 0 4px 0 0 #2b2a33;
+  --scrim: rgb(43 42 51 / 0.4);
+  --track: #e9e1d3;
+  --chat-sent: #fdb913;
+  --chat-received: #f4eee3;
 
   /* Shape + motion */
   --tabbar-height: 64px; /* docked bottom bar on phones */
@@ -52,39 +52,43 @@
 
   color-scheme: light;
   --on-coral: #ffffff;
-  --link: #2563eb;
+  --link: #2b2a33;
 }
 
 :root[data-theme="night"] {
-  --bg-from: #0b0f14;
-  --bg-to: #111827;
-  --bg-glow: rgb(34 197 94 / 0.05);
-  --shell: rgb(17 24 39 / 0.6);
-  --shell-border: rgb(255 255 255 / 0.06);
-  --surface: rgb(31 41 55 / 0.85);
-  --surface-solid: #1f2937;
-  --surface-raised: #1f2937;
-  --surface-hover: #374151;
-  --line: rgb(255 255 255 / 0.07);
-  --fg: #f9fafb;
-  --fg-2: #9ca3af;
-  --fg-3: #9ca3af; /* #5E7268 is below AA for text; used only for non-text below */
-  --accent-fg: #4ade80;
+  --bg-from: #1a1920;
+  --bg-to: #1a1920;
+  --bg-glow: rgb(253 185 19 / 0.04);
+  --shell: rgb(36 35 44 / 0.7);
+  --shell-border: rgb(255 255 255 / 0.08);
+  --surface: #24232c;
+  --surface-solid: #24232c;
+  --surface-raised: #2f2d38;
+  --surface-hover: #3a3844;
+  --line: rgb(255 255 255 / 0.08);
+  --fg: #f4eee3;
+  --fg-2: #b4aab8;
+  --fg-3: #a59caa;
+  --accent-fg: #fdb913;
   --danger-fg: #f87171;
-  --ring: #4ade80;
+  --ring: #fdb913;
+  --coral: #ff8a97;
+  --on-coral: #2b2a33;
+  --peach: #3a1e24;
   --shadow-card: inset 0 1px 0 rgb(255 255 255 / 0.04), 0 1px 3px rgb(0 0 0 / 0.3);
   --shadow-pop: 0 16px 40px rgb(0 0 0 / 0.5);
+  --shadow-sticker: 0 4px 0 0 #000000;
   --scrim: rgb(0 0 0 / 0.55);
-  --track: #4b5563;
+  --track: #3a3844;
   --chat-received: var(--surface-raised);
 
   color-scheme: dark;
-  --link: #60a5fa;
+  --link: #f4eee3;
 }
 
 @theme inline {
-  --font-sans: var(--font-inter), system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-serif: var(--font-serif-accent), Georgia, serif;
+  --font-sans: var(--font-nunito), system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-serif: var(--font-fredoka), var(--font-nunito), system-ui, sans-serif;
 
   --color-surface: var(--surface);
   --color-raised: var(--surface-raised);
@@ -113,12 +117,13 @@
 
   --radius-shell: 28px;
   --radius-rail: 24px;
-  --radius-card: 20px;
+  --radius-card: 24px;
   --radius-tile: 16px;
-  --radius-input: 12px;
+  --radius-input: 10px;
 
   --shadow-card: var(--shadow-card);
   --shadow-pop: var(--shadow-pop);
+  --shadow-sticker: var(--shadow-sticker);
   --ease-out: var(--ease-out);
 }
 
@@ -137,19 +142,19 @@ html.theme-anim *::after {
 :root {
   --surface-2: var(--surface-raised);
   --accent-hover: var(--hero-from);
-  --on-accent: #ffffff;
-  --accent-soft: rgb(34 197 94 / 0.2);
-  --good: #15803d;
-  --good-soft: #dcfce7;
+  --on-accent: #2b2a33;
+  --accent-soft: #fff0c2;
+  --good: #1f8a4c;
+  --good-soft: #ddf3e5;
   --ok: #b45309;
   --ok-soft: #fef3c7;
   --bad: var(--danger-fg);
-  --bad-soft: #fee2e2;
-  --xp: #9333ea;
-  --streak: #9333ea;
-  --tile-correct: #16a34a;
+  --bad-soft: #fde4e1;
+  --xp: #8a5e00;
+  --streak: #8a5e00;
+  --tile-correct: #1f8a4c;
   --tile-present: #d97706;
-  --tile-absent: #6b7280;
+  --tile-absent: #6b6474;
   --shadow-sm: var(--shadow-card);
   --shadow: var(--shadow-card);
   --fast: 150ms;
@@ -157,19 +162,19 @@ html.theme-anim *::after {
 }
 :root[data-theme="night"] {
   --on-accent: var(--on-mint);
-  --accent-soft: rgb(34 197 94 / 0.15);
+  --accent-soft: #3a2e10;
   --good: #4ade80;
   --good-soft: #052e16;
   --ok: #fbbf24;
   --ok-soft: #33270c;
   --bad-soft: #450a0a;
-  --xp: #d8b4fe;
-  --streak: #d8b4fe;
-  --tile-absent: #4b5563;
+  --xp: #fdb913;
+  --streak: #fdb913;
+  --tile-absent: #5e5866;
 }
 
-/* Inside dark cards (anything with text-on-dark) the purple accent turns light, with dark text on it, so it stays readable. */
+/* Inside dark cards (anything with text-on-dark) the pink accent turns light, with dark text on it, so it stays readable. */
 .text-on-dark {
-  --coral: #d8b4fe;
-  --on-coral: #2e1065;
+  --coral: #ff8a97;
+  --on-coral: #2b2a33;
 }

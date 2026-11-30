@@ -54,7 +54,7 @@ export default function Mistakes() {
         actions={all.length > 0 && <ButtonLink href="/coach" icon={GraduationCap}>Fix with Mistake Coach</ButtonLink>}
       />
       {all.length === 0 ? (
-        <EmptyState icon={Sparkles} title="No mistakes yet" text="Do a role-play, JAM or quiz. Anything you get wrong shows up here to review." />
+        <EmptyState mascot icon={Sparkles} title="No mistakes yet" text="Do a role-play, JAM or quiz. Anything you get wrong shows up here to review." />
       ) : (
         <>
           <Segmented label="Filter by type" value={type} onChange={setType}

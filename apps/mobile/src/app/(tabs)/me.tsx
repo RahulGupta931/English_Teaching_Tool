@@ -1,5 +1,5 @@
 import { router, useFocusEffect } from "expo-router";
-import { BookX, Briefcase, Calendar, Flame, History, LifeBuoy, Mic, Settings, Trash2, Zap, type LucideIcon } from "lucide-react-native";
+import { BookX, Briefcase, Calendar, FileText, Flame, History, Info, LifeBuoy, Mic, ReceiptText, Settings, ShieldCheck, Trash2, Zap, type LucideIcon } from "lucide-react-native";
 import { useCallback, useState } from "react";
 import { Alert, Image, Platform, Pressable, StyleSheet, Text, View } from "react-native";
 import { kindIcon } from "@/components/Activities";
@@ -104,7 +104,7 @@ export default function MeScreen() {
             : <View style={s.avatar}><Text style={s.avatarText}>{user.name[0]?.toUpperCase()}</Text></View>}
           <View style={{ flex: 1, gap: 2 }}>
             <Text style={s.name} numberOfLines={1}>{user.name}</Text>
-            {(user.email ?? user.phone) && <Muted style={{ fontSize: 13 }} numberOfLines={1}>{user.email ?? user.phone}</Muted>}
+            {!!(user.email || user.phone) && <Muted style={{ fontSize: 13 }} numberOfLines={1}>{user.email || user.phone}</Muted>}
           </View>
           <RoundButton icon={Settings} label="Settings" onPress={() => router.push("/settings")} />
         </View>
@@ -194,6 +194,10 @@ export default function MeScreen() {
 
       <List>
         <Row first icon={LifeBuoy} iconBg={C.mintSoft} title="Help & support" subtitle="Report a problem or ask our team" onPress={() => router.push("/support")} />
+        <Row icon={Info} iconBg={C.mintSoft} title="About us" onPress={() => router.push({ pathname: "/legal", params: { page: "about" } })} />
+        <Row icon={ShieldCheck} iconBg={C.mintSoft} title="Privacy Policy" onPress={() => router.push({ pathname: "/legal", params: { page: "privacy" } })} />
+        <Row icon={ReceiptText} iconBg={C.mintSoft} title="Refund Policy" onPress={() => router.push({ pathname: "/legal", params: { page: "refunds" } })} />
+        <Row icon={FileText} iconBg={C.mintSoft} title="Terms & Conditions" onPress={() => router.push({ pathname: "/legal", params: { page: "terms" } })} />
       </List>
 
       <Card style={{ gap: 12 }}>
@@ -240,7 +244,7 @@ const s = themed(() => StyleSheet.create({
   rowItem: { flexDirection: "row", alignItems: "center", gap: 10 },
   rowLabel: { fontFamily: F.semibold, fontSize: 14, color: C.ink },
   track: { height: 7, borderRadius: 4, backgroundColor: C.grey, overflow: "hidden" },
-  fill: { height: 7, borderRadius: 4, backgroundColor: C.progress },
+  fill: { height: 7, borderRadius: 4, backgroundColor: C.mint },
   fact: { flex: 1, alignItems: "center", gap: 3, backgroundColor: "rgba(255,255,255,0.1)", borderRadius: 14, paddingVertical: 10 },
   factValue: { fontFamily: F.bold, fontSize: 16, color: C.onDark },
   onDarkSmall: { fontFamily: F.medium, fontSize: 11, color: C.onDarkMuted },

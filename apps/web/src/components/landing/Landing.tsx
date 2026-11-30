@@ -7,6 +7,7 @@ import {
   ListChecks, MessagesSquare, Mic, Sparkles, Target, Timer, Trophy, X, type LucideIcon,
 } from "lucide-react";
 import { SignIn } from "@/components/Auth";
+import { BrandMark, Mascot } from "@/components/Brand";
 import { ButtonLink, Flourish, IconTile, Pill, cn } from "@/components/ui";
 import { Dock, Lens, MagnifyText } from "./Magnify";
 
@@ -107,7 +108,7 @@ function Hero() {
         <Eyebrow>Voice-first English practice</Eyebrow>
         <MagnifyText
           className="text-[2.75rem] leading-[1.05] font-semibold tracking-[-0.03em] sm:text-[4rem]"
-          parts={[{ text: "Speak English with" }, { text: "confidence", className: "font-serif font-normal italic text-coral" }]}
+          parts={[{ text: "Speak English with" }, { text: "confidence", className: "font-serif text-coral" }]}
         />
         <Reveal delay={0.1}>
           <p className="max-w-md text-base leading-relaxed text-fg-2 sm:text-lg">
@@ -139,8 +140,10 @@ function HeroVisual() {
     transition: { duration: 0.5, delay, ease: EASE },
   });
   return (
-    <div className="relative" aria-label="Example role-play" role="img">
+    <div className="relative sm:mt-16 lg:mt-0" aria-label="Example role-play" role="img">
       <div aria-hidden className="absolute -inset-6 -z-10 rounded-full bg-mint/25 blur-3xl" />
+      {/* Peeks over the top edge: painted before the card, so the card hides its body. */}
+      <Mascot priority className="absolute -top-[86px] right-10 hidden w-32 sm:block motion-safe:animate-[float-slow_3s_ease-in-out_infinite]" />
       <motion.div {...item(0)} className="relative flex flex-col gap-4 overflow-hidden rounded-card bg-linear-to-br from-hero to-hero-2 p-6 text-on-dark shadow-pop">
         <div className="flex items-center justify-between">
           <span className="flex items-center gap-2 text-sm font-semibold"><IconTile icon={BriefcaseBusiness} tone="hero" size={32} />Job interview</span>
@@ -350,7 +353,8 @@ function Games() {
         <RevealWords text="Five minutes a day keeps the streak alive" flourish="alive" className="max-w-2xl" />
         <Reveal delay={0.1}><p className="max-w-md text-base text-fg-2">Every game earns XP. Play a round on the bus, keep your streak, climb the leagues.</p></Reveal>
       </div>
-      <Reveal delay={0.15} className="w-full">
+      <Reveal delay={0.15} className="relative w-full">
+        <Mascot pose="run" className="absolute -top-20 left-6 z-10 hidden w-28 sm:block" />
         <div className="rounded-[2rem] border border-line bg-surface px-4 pt-12 pb-6 shadow-card backdrop-blur-xl sm:px-10">
           <Dock
             items={GAMES.map((g) => (
@@ -407,6 +411,9 @@ function Join() {
     <section id="signin" className="mx-auto w-full max-w-[1200px] scroll-mt-24 px-4 py-20 sm:px-6 lg:px-8">
       <div className="relative grid items-center gap-10 overflow-hidden rounded-[2rem] bg-linear-to-br from-hero to-hero-2 p-6 text-on-dark shadow-pop sm:p-10 lg:grid-cols-[1fr_1fr] lg:p-14">
         <div aria-hidden className="pointer-events-none absolute -top-32 -left-24 size-96 rounded-full bg-mint/15 blur-3xl" />
+        {/* Points across at the sign-in form; the yellow disc keeps its dark paws from vanishing into the dark box. */}
+        <div aria-hidden className="absolute -bottom-20 left-[35%] hidden size-52 rounded-full bg-mint lg:block" />
+        <Mascot pose="point" className="absolute -bottom-8 left-[37%] hidden w-40 lg:block" />
         <div className="relative flex flex-col gap-5">
           <Pill tone="glass" dot className="w-fit">Free to start</Pill>
           <h2 className="text-[2rem] leading-[1.1] font-semibold tracking-[-0.02em] sm:text-[2.75rem]">
@@ -431,7 +438,7 @@ function Footer() {
   return (
     <footer className="mx-auto flex w-full max-w-[1200px] flex-wrap items-center justify-between gap-4 px-4 pt-6 pb-10 text-xs text-fg-2 sm:px-6 lg:px-8">
       <span className="flex items-center gap-2 font-semibold text-fg">
-        <span className="grid size-8 place-items-center rounded-full bg-linear-to-br from-hero to-hero-2 text-mint"><Mic size={16} aria-hidden /></span>
+        <BrandMark size={32} className="rounded-full" />
         Rakkoon
       </span>
       <nav aria-label="Footer" className="flex gap-5">
@@ -439,6 +446,12 @@ function Footer() {
         <a href="#games" className="hover:text-fg">Games</a>
         <a href="#how" className="hover:text-fg">How it works</a>
         <a href="#signin" className="hover:text-fg">Sign in</a>
+      </nav>
+      <nav aria-label="Legal" className="flex flex-wrap gap-x-5 gap-y-1">
+        <a href="/about" className="hover:text-fg">About us</a>
+        <a href="/privacy" className="hover:text-fg">Privacy</a>
+        <a href="/refunds" className="hover:text-fg">Refunds</a>
+        <a href="/terms" className="hover:text-fg">Terms</a>
       </nav>
       <span>© Rakkoon</span>
     </footer>

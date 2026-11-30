@@ -1,19 +1,18 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Instrument_Serif } from "next/font/google";
+import { Fredoka, Nunito } from "next/font/google";
 import { Shell } from "@/components/Shell";
 import { themeBootScript } from "@/lib/theme";
 import "./globals.css";
 
-const inter = Inter({
-  variable: "--font-inter",
+const nunito = Nunito({
+  variable: "--font-nunito",
   subsets: ["latin"],
   display: "swap",
 });
 
-const serif = Instrument_Serif({
-  variable: "--font-serif-accent",
-  weight: "400",
-  style: "italic",
+const fredoka = Fredoka({
+  variable: "--font-fredoka",
+  weight: ["600", "700"],
   subsets: ["latin"],
   display: "swap",
 });
@@ -27,13 +26,13 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#e6f2ec",
+  themeColor: "#fff8ec",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     // Day is the default; the boot script switches to Night before paint if the learner chose it.
-    <html lang="en" data-theme="day" className={`${inter.variable} ${serif.variable}`} suppressHydrationWarning>
+    <html lang="en" data-theme="day" className={`${nunito.variable} ${fredoka.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeBootScript }} />
       </head>

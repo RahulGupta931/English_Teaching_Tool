@@ -686,3 +686,11 @@ def test_support_requests(client, login, monkeypatch):
     for i in range(5):
         client.post("/v1/support/tickets", headers=ravi, json={"category": "bug", "subject": f"Bug {i}", "message": "Broken thing"})
     assert client.post("/v1/support/tickets", headers=ravi, json={"category": "bug", "subject": "One more", "message": "Broken"}).status_code == 429
+
+
+def test_legal_pages_are_public(client):
+    slugs = [p["slug"] for p in client.get("/v1/legal").json()]
+    assert slugs == ["about", "privacy", "refunds", "terms"]
+    page = client.get("/v1/legal/refunds").json()  # no sign-in needed
+    assert page["title"] == "Refund Policy" and page["sections"][0]["paragraphs"]
+    assert client.get("/v1/legal/nope").status_code == 404

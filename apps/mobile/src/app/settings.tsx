@@ -2,6 +2,7 @@ import { useFocusEffect } from "expo-router";
 import { Check, LogOut } from "lucide-react-native";
 import { useCallback, useState } from "react";
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Mascot } from "@/components/Brand";
 import { Checkout, type CheckoutResult, type Order } from "@/components/Checkout";
 import { Body, Button, Card, Chip, ErrorText, GreenCard, H2, Header, Muted, Screen, Title } from "@/components/ui";
 import { api, errorText, postJson } from "@/lib/api";
@@ -88,7 +89,10 @@ export default function Settings() {
       {message ? <Body style={{ color: C.progress }}>{message}</Body> : null}
       <ErrorText>{error}</ErrorText>
 
-      <H2>Upgrade your practice</H2>
+      <View style={{ flexDirection: "row", alignItems: "flex-end", justifyContent: "space-between" }}>
+        <H2>Upgrade your practice</H2>
+        <Mascot pose="point" width={64} style={{ marginBottom: -6, transform: [{ scaleX: -1 }] }} />
+      </View>
       {!plans ? <ActivityIndicator color={C.green} /> : plans.plans.length === 0 ? <Muted>No plans to buy right now.</Muted> : (
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -16 }} contentContainerStyle={{ paddingHorizontal: 16, gap: 14 }}>
           {plans.plans.map((p, i) => <PlanCard key={p.id} plan={p} featured={i === 0} busy={busy === p.id} onBuy={() => buy(p)} />)}

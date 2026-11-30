@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { CheckCircle2, LifeBuoy, RotateCcw, Search, Send, UserRound } from "lucide-react";
 import { Avatar, EmptyState, IconTile, Pill, Segmented, Skeleton, cn } from "@/components/ui";
 import { Button } from "@/components/ui/button";
@@ -10,6 +10,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { errorText } from "@/lib/api";
 import { STATUS, categoryIcon, categoryLabel, when, type Ticket, type TicketStatus, type TicketSummary } from "@/lib/support";
+import { usePoll } from "@/lib/usePoll";
 import type { Call } from "./UserPanel";
 
 type Filter = TicketStatus | "all";
@@ -29,6 +30,7 @@ export function SupportDesk({ call, onOpenUser }: { call: Call; onOpenUser: (id:
       .then(setData).catch((e) => setMessage(errorText(e)));
   }, [call, filter, query]);
   useEffect(load, [load]);
+  usePoll(load, 10_000); // new requests and replies join the queue without a reload
 
   const counts = data?.counts;
   const label = (s: TicketStatus, text: string) => (counts ? `${text} (${counts[s]})` : text);
@@ -92,9 +94,20 @@ function TicketPanel({ id, call, onChanged, onOpenUser }: { id: number; call: Ca
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
-  useEffect(() => {
+  const load = useCallback(() => {
     call<Detail>(`/v1/admin/support/${id}`).then(setT).catch((e) => setError(errorText(e)));
   }, [call, id]);
+  useEffect(load, [load]);
+  usePoll(load, 4_000); // live chat: the learner's replies appear within a few seconds
+
+  // When a new message arrives (not on first load), bring it into view.
+  const end = useRef<HTMLLIElement>(null);
+  const count = useRef(0);
+  useEffect(() => {
+    const n = t?.messages.length ?? 0;
+    if (count.current && n > count.current) end.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    count.current = n;
+  }, [t?.messages.length]);
 
   async function send(path: string, body: unknown, clearReply: boolean) {
     setBusy(true);
@@ -138,6 +151,7 @@ function TicketPanel({ id, call, onChanged, onOpenUser }: { id: number; call: Ca
               <p className={cn("rounded-2xl px-4 py-2.5 text-sm whitespace-pre-wrap", m.author === "admin" ? "bg-mint text-on-mint" : "bg-raised text-fg")}>{m.body}</p>
             </li>
           ))}
+          <li ref={end} aria-hidden />
         </ol>
 
         <form onSubmit={(e) => { e.preventDefault(); send(`/v1/admin/support/${id}/messages`, { message: reply }, true); }}

@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { BriefcaseBusiness, Check, LoaderCircle, Mic, ShieldCheck, Volume2, Zap } from "lucide-react";
 import { Page, PageHeader, cn } from "@/components/ui";
+import { Mascot } from "@/components/Brand";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
@@ -94,7 +95,7 @@ export default function Plans() {
         name: "Rakkoon",
         description: order.plan_name,
         prefill: order.prefill,
-        theme: { color: "#1f5a44" }, // app green
+        theme: { color: "#2b2a33" }, // brand ink
         handler: async (result: CheckoutResult) => {
           try {
             const r = await postJson<{ outcome: string } & Summary>("/v1/payments/verify", result);
@@ -148,7 +149,8 @@ export default function Plans() {
 
   return (
     <Page>
-      <PageHeader title="Choose your plan" subtitle="One-time payment. No auto-renewal." />
+      <PageHeader title="Choose your plan" subtitle="One-time payment. No auto-renewal."
+        actions={<Mascot pose="point" priority className="-mb-6 hidden w-28 sm:block" />} />
 
       <Card aria-labelledby="current-heading" className="bg-linear-to-br from-hero to-hero-2 text-on-dark">
         <CardHeader>

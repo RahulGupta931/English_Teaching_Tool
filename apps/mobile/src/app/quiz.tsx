@@ -143,7 +143,7 @@ export default function QuizScreen() {
 
 const s = themed(() => StyleSheet.create({
   track: { height: 10, borderRadius: 5, backgroundColor: C.absent, overflow: "hidden" },
-  fill: { height: 10, borderRadius: 5, backgroundColor: C.progress },
+  fill: { height: 10, borderRadius: 5, backgroundColor: C.mint },
   q: { fontFamily: F.bold, fontSize: 21, lineHeight: 28, color: C.ink },
   option: { flexDirection: "row", alignItems: "center", gap: 16, backgroundColor: C.surface, borderRadius: 22, padding: 18, borderWidth: 2, borderColor: C.surface },
   letter: { width: 44, height: 44, borderRadius: 12, backgroundColor: C.grey, alignItems: "center", justifyContent: "center" },

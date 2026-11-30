@@ -3,6 +3,7 @@ import { router, useFocusEffect } from "expo-router";
 import { AudioLines, Check, ChevronRight, LayoutGrid, Link2, type LucideIcon } from "lucide-react-native";
 import { useCallback, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Mascot } from "@/components/Brand";
 import { TWISTER_LEVEL_KEY } from "@/components/PracticeList";
 import { Button, Chip, GreenCard, H1, IconTile, Muted, Screen } from "@/components/ui";
 import { doneToday } from "@/lib/activity";
@@ -27,9 +28,12 @@ export default function Games() {
 
   return (
     <Screen scroll style={{ paddingBottom: 120, gap: 18 }} onRefresh={refresh}>
-      <View style={{ marginTop: 8, gap: 4 }}>
-        <H1 style={{ fontSize: 32 }}>Games</H1>
-        <Muted>Quick games for new words and clearer speech.</Muted>
+      <View style={{ marginTop: 8, flexDirection: "row", alignItems: "flex-end", gap: 8 }}>
+        <View style={{ flex: 1, gap: 4 }}>
+          <H1 style={{ fontSize: 32 }}>Games</H1>
+          <Muted>Quick games for new words and clearer speech.</Muted>
+        </View>
+        <Mascot pose="run" width={92} style={{ marginBottom: -12 }} />
       </View>
 
       <GreenCard style={{ gap: 14 }}>
@@ -83,5 +87,5 @@ const s = themed(() => StyleSheet.create({
   title: { fontFamily: F.bold, fontSize: 18, letterSpacing: -0.4, color: C.ink },
   meta: { fontFamily: F.semibold, fontSize: 15, color: C.ink },
   track: { height: 8, borderRadius: 4, backgroundColor: C.grey, overflow: "hidden" },
-  fill: { height: 8, borderRadius: 4, backgroundColor: C.progress },
+  fill: { height: 8, borderRadius: 4, backgroundColor: C.mint },
 }));

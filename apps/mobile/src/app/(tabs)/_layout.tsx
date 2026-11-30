@@ -67,7 +67,7 @@ const s = themed(() => StyleSheet.create({
     shadowColor: "#000", shadowOpacity: 0.06, shadowRadius: 12, shadowOffset: { width: 0, height: -2 }, elevation: 12,
   },
   item: { flex: 1, alignItems: "center", justifyContent: "flex-end", gap: 3, minHeight: 48 },
-  indicator: { position: "absolute", top: -8, width: 28, height: 3, borderRadius: 2, backgroundColor: C.progress },
+  indicator: { position: "absolute", top: -8, width: 28, height: 3, borderRadius: 2, backgroundColor: C.mint },
   label: { fontFamily: F.medium, fontSize: 11, color: C.muted },
   photo: { width: 24, height: 24, borderRadius: 12, borderWidth: 2 },
   mic: {

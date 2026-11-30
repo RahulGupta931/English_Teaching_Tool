@@ -16,6 +16,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card as UiCard, CardContent, CardDescription, CardHeader, CardTitle as UiCardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { LoadingScreen } from "@/components/LoadingScreen";
+import { Mascot } from "@/components/Brand";
 import { ApiError, errorText, getMe, usePasswordRecovery, useToken, type Mistake, type User } from "@/lib/api";
 
 type Me = {
@@ -87,9 +88,12 @@ function Dashboard() {
 
   return (
     <Page>
-      <header className="flex flex-col gap-1">
-        <p className="text-sm font-medium text-fg-2">{new Date().toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" })}</p>
-        <h1 className="text-[2rem] font-semibold tracking-[-0.02em] sm:text-[2.5rem]">Hi {user.name.split(" ")[0]}!</h1>
+      <header className="flex items-end justify-between gap-4">
+        <div className="flex flex-col gap-1">
+          <p className="text-sm font-medium text-fg-2">{new Date().toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" })}</p>
+          <h1 className="text-[2rem] font-semibold tracking-[-0.02em] sm:text-[2.5rem]">Hi {user.name.split(" ")[0]}!</h1>
+        </div>
+        <Mascot priority className="-mb-5 w-20 shrink-0 sm:w-28" />
       </header>
 
       <div className="stagger grid gap-5 lg:grid-cols-12 lg:gap-6">

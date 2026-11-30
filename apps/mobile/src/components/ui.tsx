@@ -54,6 +54,8 @@ const BTN: Record<ButtonTone, { bg: string; fg: string; border?: string }> = the
   grey: { bg: C.grey, fg: C.ink },
 }));
 
+const STICKER = new Set<ButtonTone>(["mint", "dark", "peach"]);
+
 export function Button({ title, onPress, tone = "mint", icon: I, busy, disabled, style, small }: {
   title: string; onPress?: () => void; tone?: ButtonTone; icon?: LucideIcon; busy?: boolean; disabled?: boolean; style?: StyleProp<ViewStyle>; small?: boolean;
 }) {
@@ -68,7 +70,10 @@ export function Button({ title, onPress, tone = "mint", icon: I, busy, disabled,
       style={({ pressed }) => [
         s.btn,
         small && { minHeight: 40, paddingHorizontal: 18 },
-        { backgroundColor: t.bg, borderColor: t.border ?? t.bg, opacity: disabled ? 0.45 : pressed ? 0.85 : 1 },
+        { backgroundColor: t.bg, borderColor: t.border ?? t.bg, opacity: disabled ? 0.45 : 1 },
+        // Sticker press (DESIGN.md §4): filled buttons sit on a solid 4px shadow and sink into it when pressed.
+        STICKER.has(tone) && !disabled ? (pressed ? { transform: [{ translateY: 4 }] } : { boxShadow: `0 4px 0 0 ${C.sticker}` })
+          : pressed && { opacity: 0.85 },
         style,
       ]}>
       {busy ? <ActivityIndicator color={t.fg} /> : (
@@ -102,8 +107,8 @@ export function Header({ title, subtitle, right, close }: { title?: string; subt
     <View style={s.header}>
       {close ? <CloseButton /> : <BackButton />}
       <View style={{ flex: 1 }}>
-        {title && <Title numberOfLines={1}>{title}</Title>}
-        {subtitle && <Muted numberOfLines={1} style={{ fontSize: 14 }}>{subtitle}</Muted>}
+        {!!title && <Title numberOfLines={1}>{title}</Title>}
+        {!!subtitle && <Muted numberOfLines={1} style={{ fontSize: 14 }}>{subtitle}</Muted>}
       </View>
       {right}
     </View>
@@ -183,7 +188,7 @@ export function Row({ icon, iconBg, title, subtitle, onPress, right, first }: {
       {icon && <IconTile icon={icon} bg={iconBg} />}
       <View style={{ flex: 1 }}>
         <Title style={{ fontSize: 16 }}>{title}</Title>
-        {subtitle && <Muted numberOfLines={2}>{subtitle}</Muted>}
+        {!!subtitle && <Muted numberOfLines={2}>{subtitle}</Muted>}
       </View>
       {right ?? (onPress && <ChevronRight size={20} color={C.muted} />)}
     </Pressable>
@@ -241,10 +246,10 @@ export function MistakeCard({ m, hideType }: { m: Pick<Mistake, "type" | "origin
       {(!hideType || m.source) && (
         <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
           {!hideType && <Text style={[s.tag, { backgroundColor: tone.bg, color: tone.fg }]}>{TYPE_LABEL[m.type] ?? m.type}</Text>}
-          {m.source && <Text style={s.from}>From {SOURCE_LABEL[m.source] ?? m.source}</Text>}
+          {!!m.source && <Text style={s.from}>From {SOURCE_LABEL[m.source] ?? m.source}</Text>}
         </View>
       )}
-      {question && <Text style={s.question}>{question}</Text>}
+      {!!question && <Text style={s.question}>{question}</Text>}
       <View style={s.lines}>
         <View style={s.line}>
           <View style={[s.mark, { backgroundColor: C.redSoft }]}><X size={12} color={C.redText} strokeWidth={3} /></View>
@@ -286,12 +291,12 @@ export function Loading({ error, onRetry }: { error?: string; onRetry?: () => vo
 export const s = themed(() => StyleSheet.create({
   page: { padding: 16, gap: 14 },
   footer: { paddingHorizontal: 16, paddingBottom: 10, paddingTop: 8, flexDirection: "row", gap: 12 },
-  h1: { fontFamily: F.extrabold, fontSize: 28, lineHeight: 34, letterSpacing: -0.6, color: C.ink },
-  h2: { fontFamily: F.bold, fontSize: 20, letterSpacing: -0.3, color: C.ink },
+  h1: { fontFamily: F.display, fontSize: 28, lineHeight: 34, color: C.ink },
+  h2: { fontFamily: F.serif, fontSize: 22, lineHeight: 28, color: C.ink },
   title: { fontFamily: F.bold, fontSize: 17, color: C.ink },
   body: { fontFamily: F.regular, fontSize: 15, lineHeight: 21, color: C.ink },
   muted: { fontFamily: F.regular, fontSize: 14, lineHeight: 19, color: C.muted },
-  label: { fontFamily: F.semibold, fontSize: 12, letterSpacing: 1, textTransform: "uppercase", color: C.muted },
+  label: { fontFamily: F.bold, fontSize: 13, color: C.muted },
   em: { fontFamily: F.serif, fontWeight: "normal", letterSpacing: 0 },
   error: { fontFamily: F.medium, fontSize: 14, color: C.redText, textAlign: "center" },
   btn: { minHeight: 50, borderRadius: 999, paddingHorizontal: 22, flexDirection: "row", gap: 10, alignItems: "center", justifyContent: "center", borderWidth: 1.5 },
@@ -300,7 +305,7 @@ export const s = themed(() => StyleSheet.create({
   header: { flexDirection: "row", alignItems: "center", gap: 12 },
   chip: { flexDirection: "row", gap: 5, alignItems: "center", paddingHorizontal: 12, paddingVertical: 6, borderRadius: 999 },
   chipText: { fontFamily: F.bold, fontSize: 13 },
-  introTitle: { fontFamily: F.extrabold, fontSize: 24, letterSpacing: -0.5, color: C.onDark },
+  introTitle: { fontFamily: F.display, fontSize: 24, color: C.onDark },
   stepNum: { width: 26, height: 26, borderRadius: 13, backgroundColor: C.ink, alignItems: "center", justifyContent: "center" },
   stepNumText: { fontFamily: F.bold, color: C.onInk, fontSize: 13 },
   card: { backgroundColor: C.surface, borderRadius: 20, padding: 18 },
@@ -308,7 +313,7 @@ export const s = themed(() => StyleSheet.create({
   row: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 16, paddingVertical: 12 },
   rowLine: { borderTopWidth: 1, borderTopColor: C.line },
   stat: { flex: 1, borderRadius: 20, paddingVertical: 12, paddingHorizontal: 12, gap: 2 },
-  statValue: { fontFamily: F.extrabold, fontSize: 24, color: C.ink, letterSpacing: -0.5 },
+  statValue: { fontFamily: F.display, fontSize: 24, color: C.ink },
   strike: { flex: 1, fontFamily: F.regular, fontSize: 14, lineHeight: 20, color: C.muted, textDecorationLine: "line-through" },
   tag: { fontFamily: F.semibold, fontSize: 12, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999, overflow: "hidden" },
   from: { fontFamily: F.medium, fontSize: 12, color: C.muted },
