@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import {
-  Check, ChevronRight, Flame, GraduationCap, History, LayoutGrid, MessagesSquare, Sparkles, Target, Timer, Trophy, Zap,
+  BookX, Check, ChevronRight, Flame, GraduationCap, History, LayoutGrid, MessagesSquare, Sparkles, Target, Timer, Trophy, Zap,
 } from "lucide-react";
 import { ACTIVITIES, ActivityCard, KINDS, kind } from "@/components/Activities";
 import { MistakeList } from "@/components/Results";
@@ -184,16 +184,26 @@ function Dashboard() {
 
       <div className="grid gap-5 lg:grid-cols-12 lg:gap-6">
         <Card aria-labelledby="mistakes-heading" className="lg:col-span-7">
-          <div className="flex items-center justify-between gap-3">
-            <CardTitle id="mistakes-heading">Mistakes to review</CardTitle>
-            {mistakes.length > 0 && <Link href="/mistakes" className="text-sm font-semibold text-link hover:underline">See all {mistakes.length}</Link>}
+          <div className="flex items-start justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <IconTile icon={BookX} tone="coral" />
+              <div className="flex flex-col">
+                <CardTitle id="mistakes-heading">Mistakes to review</CardTitle>
+                <span className="text-sm text-fg-2">{mistakes.length ? `${mistakes.length} to fix, newest first` : "From your recent practice"}</span>
+              </div>
+            </div>
+            {mistakes.length > 0 && (
+              <Link href="/mistakes" className="flex shrink-0 items-center gap-1 rounded-full px-2 py-1 text-sm font-semibold text-link transition-colors hover:bg-hover">
+                See all<ChevronRight size={16} aria-hidden />
+              </Link>
+            )}
           </div>
           {mistakes.length === 0 ? (
-            <EmptyState icon={Sparkles} title="No mistakes yet" text="Anything you get wrong in a role-play, JAM or quiz shows up here to review." />
+            <EmptyState mascot icon={Sparkles} title="No mistakes yet" text="Anything you get wrong in a role-play, JAM or quiz shows up here to review." />
           ) : (
             <>
               <MistakeList mistakes={mistakes.slice(0, 3)} />
-              <ButtonLink href="/coach" variant="ghost" icon={GraduationCap} className="self-start">Fix them with Mistake Coach</ButtonLink>
+              <ButtonLink href="/coach" icon={GraduationCap} className="self-start">Fix them with Mistake Coach</ButtonLink>
             </>
           )}
         </Card>

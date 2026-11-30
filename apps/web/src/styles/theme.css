@@ -178,3 +178,20 @@ html.theme-anim *::after {
   --coral: #b9a8e0;
   --on-coral: #2b2a33;
 }
+
+/* Chart slices (profile stats). Validated for colour-blind separation between neighbouring slices, including the
+   wrap from last to first, against each theme's card colour. Slots are used in this order; anything past 4 is "Other". */
+:root {
+  --viz-1: #2a78d6;
+  --viz-2: #eb6834;
+  --viz-3: #1baf7a;
+  --viz-4: #eda100;
+  --viz-other: #8a8494;
+}
+:root[data-theme="night"] {
+  --viz-1: #3987e5;
+  --viz-2: #d95926;
+  --viz-3: #199e70;
+  --viz-4: #c98500;
+  --viz-other: #a39cad;
+}

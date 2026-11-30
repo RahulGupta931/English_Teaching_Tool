@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
-import { Check, X, Zap } from "lucide-react";
+import { Check, Lightbulb, X, Zap } from "lucide-react";
+import { kind } from "@/components/Activities";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { cn } from "@/components/ui";
@@ -76,14 +77,24 @@ export function MistakeList({ mistakes }: { mistakes: Mistake[] }) {
   return (
     <ul className="flex flex-col gap-3">
       {mistakes.map((m, i) => (
-        <li key={i} className="flex flex-col gap-1.5 rounded-tile bg-raised p-4">
-          <span className="flex items-start gap-2 text-sm text-[var(--bad)]">
-            <X size={16} className="mt-0.5 shrink-0" aria-label="You said" /><span className="line-through decoration-1">{m.original}</span>
+        <li key={i} className="flex flex-col gap-3 rounded-tile border border-line bg-surface p-4">
+          <span className="flex flex-wrap items-center gap-2 text-xs">
+            <span className="rounded-full bg-peach px-2.5 py-0.5 font-semibold text-coral capitalize">{m.type}</span>
+            {m.source && <span className="text-fg-3">From {kind(m.source).label}</span>}
           </span>
-          <span className="flex items-start gap-2 text-sm text-[var(--good)]">
-            <Check size={16} className="mt-0.5 shrink-0" aria-label="Correct" /><strong className="font-semibold">{m.correction}</strong>
+          <span className="flex items-start gap-2.5 rounded-xl bg-[var(--bad-soft)] px-3 py-2.5 text-sm">
+            <X size={16} className="mt-0.5 shrink-0 text-[var(--bad)]" aria-label="You said" />
+            <span className="text-fg-2 line-through decoration-[var(--bad)]/50">{m.original}</span>
           </span>
-          {m.explanation && <span className="pl-6 text-sm text-fg-2">{m.explanation}</span>}
+          <span className="flex items-start gap-2.5 rounded-xl bg-[var(--good-soft)] px-3 py-2.5 text-sm">
+            <Check size={16} className="mt-0.5 shrink-0 text-[var(--good)]" aria-label="Better" />
+            <strong className="font-semibold text-fg">{m.correction}</strong>
+          </span>
+          {m.explanation && (
+            <span className="flex items-start gap-2.5 px-1 text-sm text-fg-2">
+              <Lightbulb size={16} className="mt-0.5 shrink-0 text-accent-fg" aria-hidden />{m.explanation}
+            </span>
+          )}
         </li>
       ))}
     </ul>

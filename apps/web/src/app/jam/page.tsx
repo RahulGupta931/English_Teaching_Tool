@@ -111,7 +111,7 @@ export default function Jam() {
               {[
                 { icon: Timer, text: `${topic.think_seconds} seconds to think`, cls: "bg-mint text-on-mint" },
                 { icon: Mic, text: `${topic.speak_seconds} seconds to speak`, cls: "bg-hero text-mint" },
-                { icon: X, text: "Avoid “umm” and “basically”", cls: "bg-peach text-on-mint" },
+                { icon: X, text: "Avoid “umm” and “basically”", cls: "bg-peach text-coral" },
               ].map(({ icon: I, text, cls }) => (
                 <li key={text} className="flex items-center gap-3 rounded-tile bg-raised p-4 text-sm font-medium">
                   <span className={cn("grid size-9 shrink-0 place-items-center rounded-full", cls)}><I size={18} aria-hidden /></span>{text}

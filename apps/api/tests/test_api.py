@@ -694,3 +694,19 @@ def test_legal_pages_are_public(client):
     page = client.get("/v1/legal/refunds").json()  # no sign-in needed
     assert page["title"] == "Refund Policy" and page["sections"][0]["paragraphs"]
     assert client.get("/v1/legal/nope").status_code == 404
+
+
+def test_profile_stats(client, login, fakes):
+    headers = login()
+    empty = client.get("/v1/me/stats", headers=headers).json()
+    assert empty == {"by_kind": [], "mistakes_by_type": [], "active_days_30": 0, "sessions": 0}
+    fakes["transcript"] = "cricket is my favourite game"
+    fakes["json"] = {"fluency": 80, "vocabulary": 70, "grammar": 90, "relevance": 100, "feedback": "Nice",
+                     "mistakes": [{"type": "grammar", "original": "a", "correction": "b", "explanation": "c"}]}
+    for _ in range(2):
+        assert client.post("/v1/jam", headers=headers, files=audio(5)).status_code == 200
+    s = client.get("/v1/me/stats", headers=headers).json()
+    jam = s["by_kind"][0]
+    assert (jam["kind"], jam["sessions"], s["sessions"], s["active_days_30"]) == ("jam", 2, 2, 1)
+    assert isinstance(jam["avg_score"], int) and jam["best"] >= jam["avg_score"] and jam["xp"] > 0
+    assert client.get("/v1/me/stats").status_code == 401

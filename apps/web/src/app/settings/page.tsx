@@ -3,136 +3,139 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { BookX, Globe, GraduationCap, LifeBuoy, LogOut, Sparkles, type LucideIcon } from "lucide-react";
-import { MistakeList } from "@/components/Results";
-import { ButtonLink, IconTile, Page, PageHeader, Segmented, Skeleton } from "@/components/ui";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Separator } from "@/components/ui/separator";
-import { api, ApiError, errorText, getMe, signOut, useRequireLogin, type Mistake, type User } from "@/lib/api";
+import {
+  ChevronRight, CreditCard, FileText, Globe, Info, LifeBuoy, LogOut, Palette, ReceiptText, ShieldCheck, Sparkles, UserRound, type LucideIcon,
+} from "lucide-react";
+import { Avatar, ButtonLink, IconTile, Page, PageHeader, Pill, Segmented, Skeleton, cn } from "@/components/ui";
+import { api, ApiError, errorText, getMe, signOut, useRequireLogin, type User } from "@/lib/api";
 import { setTheme, useTheme } from "@/lib/theme";
 
-type Me = { user: User; mistakes: Mistake[] };
+const day = (iso: string) => new Date(`${iso}T00:00:00`).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
 
-/** Moved here from Me: recent mistakes, upgrade plan, explanation language, appearance and sign out. */
+/** Settings: who you are and your plan at the top, then grouped rows for preferences, billing, help and sign out. */
 export default function SettingsPage() {
   useRequireLogin();
   const router = useRouter();
   const theme = useTheme();
-  const [me, setMe] = useState<Me | null>(null);
+  const [user, setUser] = useState<User | null>(null);
   const [message, setMessage] = useState("");
 
   useEffect(() => {
-    getMe<Me>()
-      .then(setMe)
+    getMe<{ user: User }>()
+      .then((r) => setUser(r.user))
       // 428: profile not filled in yet; Home shows the profile form.
       .catch((e) => (e instanceof ApiError && e.status === 428 ? router.replace("/") : setMessage(errorText(e))));
   }, [router]);
 
   async function changeLanguage(explain_lang: string) {
     try {
-      const user = await api<User>("/v1/me", { method: "PATCH", body: JSON.stringify({ explain_lang }) });
-      setMe((m) => (m ? { ...m, user } : m));
+      setUser(await api<User>("/v1/me", { method: "PATCH", body: JSON.stringify({ explain_lang }) }));
     } catch (e) {
       setMessage(errorText(e));
     }
   }
 
-  if (!me) {
+  if (!user) {
     return (
-      <Page aria-busy={!message}>
+      <Page className="max-w-3xl" aria-busy={!message}>
         {message ? <p role="alert" className="text-sm text-danger-fg">{message}</p> : <p role="status" className="sr-only">Loading…</p>}
+        <Skeleton className="h-28 rounded-card" />
+        <Skeleton className="h-40 rounded-card" />
         <Skeleton className="h-64 rounded-card" />
       </Page>
     );
   }
 
-  const { user } = me;
-  const mistakeCount = new Set(me.mistakes.map((m) => m.original.toLowerCase())).size;
+  const paid = !!user.plan.expires;
 
   return (
-    <Page>
-      <PageHeader title="Settings" />
+    <Page className="max-w-3xl">
+      <PageHeader title="Settings" subtitle="Your preferences, plan and help, all in one place." />
 
-      <div className="grid items-start gap-5 lg:grid-cols-12 lg:gap-6">
-        <div className="flex flex-col gap-5 lg:col-span-7 lg:gap-6">
-          {mistakeCount > 0 && (
-            <Card aria-labelledby="mistakes-heading">
-              <CardHeader>
-                <div className="flex items-center justify-between gap-2">
-                  <CardTitle id="mistakes-heading" className="flex items-center gap-2"><BookX className="size-5 text-accent-fg" aria-hidden />Mistakes to review</CardTitle>
-                  <Link href="/mistakes" className="text-sm font-semibold text-link hover:underline">See all {mistakeCount}</Link>
-                </div>
-              </CardHeader>
-              <CardContent className="flex flex-col gap-4">
-                <MistakeList mistakes={me.mistakes.slice(0, 2)} />
-                <ButtonLink href="/coach" variant="ghost" icon={GraduationCap} className="self-start">Fix them with Mistake Coach</ButtonLink>
-              </CardContent>
-            </Card>
-          )}
-
-          <Card aria-labelledby="settings-heading">
-            <CardHeader><CardTitle id="settings-heading">Preferences</CardTitle></CardHeader>
-            <CardContent className="flex flex-col gap-4">
-              <Setting icon={Globe} title="Explanations in" meta="Language for tips and corrections">
-                <Segmented label="Explanations in" value={user.explain_lang} onChange={changeLanguage}
-                  options={[{ value: "english", label: "English" }, { value: "hinglish", label: "Hinglish" }]} />
-              </Setting>
-              <Separator />
-              <Setting icon={Sparkles} title="Appearance" meta="Day or night colours">
-                <Segmented label="Appearance" value={theme} onChange={setTheme}
-                  options={[{ value: "day", label: "Day" }, { value: "night", label: "Night" }]} />
-              </Setting>
-            </CardContent>
-          </Card>
+      {/* Who you are and what you're on */}
+      <section aria-label="Your account" className="flex flex-wrap items-center gap-4 rounded-card border border-line bg-surface p-5 shadow-card sm:p-6">
+        <Avatar name={user.name} src={user.avatar_url ?? undefined} size={56} />
+        <div className="flex min-w-0 flex-1 flex-col gap-1">
+          <span className="truncate text-lg font-semibold">{user.name}</span>
+          <span className="truncate text-sm text-fg-2">{user.email ?? user.phone}</span>
+          <span className="flex flex-wrap items-center gap-2 pt-1">
+            <Pill tone={paid ? "coral" : "neutral"} icon={Sparkles}>{user.plan.name} plan</Pill>
+            {paid && <span className="text-xs text-fg-3">Ends {day(user.plan.expires!)}</span>}
+          </span>
         </div>
-
-        <div className="flex flex-col gap-5 lg:col-span-5 lg:gap-6">
-          <Card aria-labelledby="plan-heading">
-            <CardHeader><CardTitle id="plan-heading">Plan</CardTitle></CardHeader>
-            <CardContent>
-              <ButtonLink href="/plans" variant="coral" icon={Sparkles} className="self-start">Upgrade your practice</ButtonLink>
-            </CardContent>
-          </Card>
-
-          <Card aria-labelledby="support-heading">
-            <CardHeader><CardTitle id="support-heading">Help & support</CardTitle></CardHeader>
-            <CardContent>
-              <ButtonLink href="/support" variant="ghost" icon={LifeBuoy} className="self-start">Contact support</ButtonLink>
-              <nav aria-label="Legal" className="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-sm">
-                <Link href="/about" className="text-link hover:underline">About us</Link>
-                <Link href="/privacy" className="text-link hover:underline">Privacy Policy</Link>
-                <Link href="/refunds" className="text-link hover:underline">Refund Policy</Link>
-                <Link href="/terms" className="text-link hover:underline">Terms & Conditions</Link>
-              </nav>
-            </CardContent>
-          </Card>
-
-          <Card aria-labelledby="account-heading">
-            <CardHeader><CardTitle id="account-heading">Account</CardTitle></CardHeader>
-            <CardContent>
-              <Button variant="secondary" onClick={() => signOut()}><LogOut />Sign out</Button>
-            </CardContent>
-          </Card>
+        <div className="flex gap-2">
+          <ButtonLink href="/me" variant="ghost" icon={UserRound}>Profile</ButtonLink>
+          {!paid && <ButtonLink href="/plans" variant="coral" icon={Sparkles}>Upgrade</ButtonLink>}
         </div>
-      </div>
+      </section>
+
+      <Group title="Preferences">
+        <Row icon={Globe} title="Explanations in" text="Language for tips and corrections"
+          control={<Segmented label="Explanations in" value={user.explain_lang} onChange={changeLanguage}
+            options={[{ value: "english", label: "English" }, { value: "hinglish", label: "Hinglish" }]} />} />
+        <Row icon={Palette} title="Appearance" text="Day or night colours"
+          control={<Segmented label="Appearance" value={theme} onChange={setTheme}
+            options={[{ value: "day", label: "Day" }, { value: "night", label: "Night" }]} />} />
+      </Group>
+
+      <Group title="Plan & billing">
+        <Row icon={CreditCard} title={paid ? `${user.plan.name} plan` : "Free plan"} href="/plans"
+          text={paid ? `Active until ${day(user.plan.expires!)}${user.plan.upcoming ? `, then ${user.plan.upcoming}` : ""}` : "Upgrade for more interviews and speaking time"} />
+        <Row icon={ReceiptText} title="Refund Policy" text="7-day refunds on paid plans" href="/refunds" />
+      </Group>
+
+      <Group title="Help & legal">
+        <Row icon={LifeBuoy} title="Help & support" text="Report a problem or ask our team" href="/support" />
+        <Row icon={Info} title="About us" href="/about" />
+        <Row icon={ShieldCheck} title="Privacy Policy" href="/privacy" />
+        <Row icon={FileText} title="Terms & Conditions" href="/terms" />
+      </Group>
+
+      <Group title="Account">
+        <li>
+          <button type="button" onClick={() => signOut()}
+            className="flex w-full cursor-pointer items-center gap-4 px-5 py-4 text-left transition-colors hover:bg-hover focus-visible:ring-2 focus-visible:ring-fg/40 focus-visible:outline-none">
+            <IconTile icon={LogOut} size={40} />
+            <span className="flex-1 font-medium">Sign out</span>
+          </button>
+        </li>
+      </Group>
 
       <p role="alert" className="text-sm text-danger-fg empty:hidden">{message}</p>
     </Page>
   );
 }
 
-function Setting({ icon, title, meta, children }: { icon: LucideIcon; title: string; meta: string; children: React.ReactNode }) {
+/** A titled card of rows separated by thin lines. */
+function Group({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div className="flex flex-col gap-3">
-      <div className="flex items-center gap-3">
-        <IconTile icon={icon} size={36} />
-        <div className="flex flex-col">
-          <span className="text-sm font-medium">{title}</span>
-          <span className="text-xs text-fg-3">{meta}</span>
-        </div>
-      </div>
-      <div className="pl-12">{children}</div>
-    </div>
+    <section aria-label={title} className="flex flex-col gap-2">
+      <h2 className="px-1 text-sm font-semibold text-fg-2">{title}</h2>
+      <ul className="divide-y divide-line overflow-hidden rounded-card border border-line bg-surface shadow-card">{children}</ul>
+    </section>
+  );
+}
+
+/** One settings row: icon, title and short text, then either a control (switches) or a link arrow. */
+function Row({ icon, title, text, href, control }: { icon: LucideIcon; title: string; text?: string; href?: string; control?: React.ReactNode }) {
+  const body = (
+    <>
+      <IconTile icon={icon} size={40} />
+      <span className="flex min-w-0 flex-1 flex-col">
+        <span className="font-medium">{title}</span>
+        {text && <span className="text-sm text-fg-2">{text}</span>}
+      </span>
+      {href && <ChevronRight size={18} className="shrink-0 text-fg-3" aria-hidden />}
+    </>
+  );
+  const cls = "flex items-center gap-4 px-5 py-4";
+  return (
+    <li>
+      {href ? (
+        <Link href={href} className={cn(cls, "transition-colors hover:bg-hover focus-visible:ring-2 focus-visible:ring-fg/40 focus-visible:outline-none")}>{body}</Link>
+      ) : (
+        <div className={cn(cls, "flex-wrap")}>{body}{/* On phones the switch drops under the title, lined up with the text. */}<div className="max-sm:w-full max-sm:pl-14">{control}</div></div>
+      )}
+    </li>
   );
 }

@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { BookX, BriefcaseBusiness, Calendar, Flame, History, Mail, Mic, Trash2, Trophy, Zap, type LucideIcon } from "lucide-react";
 import { kind } from "@/components/Activities";
+import { ProfileStats, type Stats } from "@/components/ProfileStats";
 import { Avatar, ButtonLink, EmptyState, IconTile, ListRow, Page, Pill, Skeleton, cn } from "@/components/ui";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -33,12 +34,14 @@ export default function MePage() {
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [message, setMessage] = useState("");
+  const [stats, setStats] = useState<Stats | null | "failed">(null);
 
   useEffect(() => {
     getMe<Me>()
       .then(setMe)
       // 428: profile not filled in yet; Home shows the profile form.
       .catch((e) => (e instanceof ApiError && e.status === 428 ? router.replace("/") : setMessage(errorText(e))));
+    api<Stats>("/v1/me/stats").then(setStats).catch(() => setStats("failed")); // the analysis is extra; the page works without it
   }, [router]);
 
   async function deleteAccount() {
@@ -86,9 +89,10 @@ export default function MePage() {
       <div className="stagger grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-5">
         <Stat icon={Zap} label="Total XP" value={user.xp.toLocaleString()} />
         <Stat icon={Flame} label="Day streak" value={`${user.streak} ${user.streak === 1 ? "day" : "days"}`} coral />
-        <Stat icon={History} label="Sessions" value={me.activities.length} />
+        <Stat icon={History} label="Sessions" value={stats && stats !== "failed" ? stats.sessions : me.activities.length} />
         <Stat icon={BookX} label="Mistakes to review" value={mistakeCount} href="/mistakes" />
       </div>
+
 
       <div className="grid items-start gap-5 lg:grid-cols-12 lg:gap-6">
         {/* Left: how you're doing */}
@@ -185,6 +189,8 @@ export default function MePage() {
           </Card>
         </div>
       </div>
+
+      {stats === null ? <Skeleton className="h-80 rounded-card" /> : stats !== "failed" && <ProfileStats stats={stats} />}
 
       <Dialog open={confirmDelete} onOpenChange={setConfirmDelete}>
         <DialogContent>

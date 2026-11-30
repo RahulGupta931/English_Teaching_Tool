@@ -2,8 +2,7 @@ import { Button as ButtonPrimitive } from "@base-ui/react/button"
 import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "cn"
 
-// Lift on hover / dip on press for flat buttons; filled buttons get the sticker shadow and press down 4px into it (DESIGN.md §4).
-const LIFT = "hover:-translate-y-px active:not-aria-[haspopup]:translate-y-px"
+// Every button with a background sits on the sticker shadow and presses 4px into it (DESIGN.md §4); text-only ghost and link stay flat.
 const STICKER = "shadow-sticker active:not-aria-[haspopup]:translate-y-1 active:shadow-none"
 
 const buttonVariants = cva(
@@ -13,15 +12,15 @@ const buttonVariants = cva(
       variant: {
         default: `bg-primary text-primary-foreground hover:bg-mint-hover ${STICKER}`,
         coral: `bg-coral text-on-coral hover:brightness-110 ${STICKER}`,
-        glass: `bg-white/10 text-on-dark hover:bg-white/15 ${LIFT}`,
+        glass: `bg-white/10 text-on-dark hover:bg-white/15 ${STICKER}`,
         outline:
-          `${LIFT} border-border bg-background hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50`,
+          `${STICKER} border-border bg-background hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50`,
         secondary:
-          `${LIFT} bg-secondary text-secondary-foreground hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)] aria-expanded:bg-secondary aria-expanded:text-secondary-foreground`,
+          `${STICKER} bg-secondary text-secondary-foreground hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)] aria-expanded:bg-secondary aria-expanded:text-secondary-foreground`,
         ghost:
           "hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:hover:bg-muted/50",
         destructive:
-          `${LIFT} bg-destructive/10 text-destructive hover:bg-destructive/20 focus-visible:border-destructive/40 focus-visible:ring-destructive/20 dark:bg-destructive/20 dark:hover:bg-destructive/30 dark:focus-visible:ring-destructive/40`,
+          `${STICKER} bg-destructive/10 text-destructive hover:bg-destructive/20 focus-visible:border-destructive/40 focus-visible:ring-destructive/20 dark:bg-destructive/20 dark:hover:bg-destructive/30 dark:focus-visible:ring-destructive/40`,
         link: "text-primary underline-offset-4 hover:underline",
       },
       size: {

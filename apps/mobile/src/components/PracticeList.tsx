@@ -1,6 +1,6 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { router, useFocusEffect } from "expo-router";
-import { BookX, Flame, LayoutGrid, Search, Sparkles, X, type LucideIcon } from "lucide-react-native";
+import { BookX, Flame, Search, Sparkles, X, type LucideIcon } from "lucide-react-native";
 import { useCallback, useState } from "react";
 import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { useSession } from "@/lib/session";
@@ -38,7 +38,7 @@ export function PracticeList({ title, initial = "All" }: { title: string; initia
 
   return (
     <Screen scroll style={{ paddingBottom: 120, gap: 18 }} onRefresh={refresh}>
-      <PageTitle icon={LayoutGrid} eyebrow="Learn" title={title} subtitle="Speaking, games and tests, all in one place."
+      <PageTitle eyebrow="Learn" title={title} subtitle="Speaking, games and tests, all in one place."
         right={<RoundButton icon={query === null ? Search : X} label={query === null ? "Search" : "Close search"} onPress={() => setQuery(query === null ? "" : null)} />} />
 
       {/* Quick stats, as on web */}

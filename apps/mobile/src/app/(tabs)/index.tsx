@@ -1,5 +1,5 @@
 import { useFocusEffect, router, type Href } from "expo-router";
-import { Check, ChevronRight, Flame, House, Megaphone, X, GraduationCap, History, LayoutGrid, MessagesSquare, Sparkles, Target, Timer, Trophy, Zap, type LucideIcon } from "lucide-react-native";
+import { Check, ChevronRight, Flame, Megaphone, X, GraduationCap, History, LayoutGrid, MessagesSquare, Sparkles, Target, Timer, Trophy, Zap, type LucideIcon } from "lucide-react-native";
 import { useCallback, useState } from "react";
 import { Image, Pressable, StyleSheet, Text, View } from "react-native";
 import { ACTIVITIES, ActivityCard, kindIcon } from "@/components/Activities";
@@ -46,7 +46,6 @@ export default function Home() {
   return (
     <Screen scroll style={{ paddingBottom: 120, gap: 20 }} onRefresh={refresh}>
       <PageTitle
-        icon={House}
         leading={user.avatar_url ? <Image source={{ uri: user.avatar_url }} style={s.photo} accessibilityLabel={user.name} /> : undefined}
         eyebrow={new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" })}
         title={`Hi ${user.name.split(" ")[0]}!`}

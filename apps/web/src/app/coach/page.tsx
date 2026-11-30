@@ -174,7 +174,7 @@ export default function Coach() {
         <Card className="bg-linear-to-br from-hero to-hero-2 text-on-dark">
           <CardContent className="flex flex-wrap items-center justify-between gap-4">
             <div className="flex items-center gap-3">
-              <span className="grid size-12 place-items-center rounded-xl bg-peach text-on-mint"><GraduationCap size={24} aria-hidden /></span>
+              <span className="grid size-12 place-items-center rounded-xl bg-peach text-coral"><GraduationCap size={24} aria-hidden /></span>
               <div>
                 <p className="font-semibold">Explanations in</p>
                 <p className="text-sm text-on-dark-2">Pick the language your coach explains in</p>

@@ -44,7 +44,7 @@ export function Nav() {
       <Sidebar pathname={pathname} user={shownUser} />
 
       {/* Phone / tablet: sticky header with brand, XP and streak, theme */}
-      <header className="sticky top-0 z-40 flex items-center gap-3 border-b border-line bg-surface/85 px-4 py-3 backdrop-blur-xl lg:hidden">
+      <header className="sticky top-0 z-40 flex items-center gap-3 border-b border-line bg-surface/95 px-4 py-3 backdrop-blur-xl lg:hidden">
         <Link href="/" aria-label="Rakkoon home" className="flex items-center gap-2.5">
           <Brand />
           <span className="font-semibold tracking-[-0.01em]">Rakkoon</span>
@@ -128,13 +128,15 @@ const Brand = () => <BrandMark size={36} />;
 /** One sidebar link: icon + label. Below 1280px only the icon shows, with a tooltip. */
 function SideLink({ icon: I, label, href, active, onClick }: { icon: LucideIcon; label: string; href?: string; active?: boolean; onClick?: () => void }) {
   const cls = cn(
-    "group relative flex h-10 w-full cursor-pointer items-center justify-center gap-3 rounded-xl px-0 text-sm font-medium transition-colors duration-150 xl:justify-start xl:px-3",
-    active ? "text-fg" : "text-fg-2 hover:bg-hover hover:text-fg",
+    "group relative flex h-10 w-full cursor-pointer items-center justify-center gap-3 rounded-xl px-0 text-sm font-medium transition duration-150 xl:justify-start xl:px-3",
+    // A soft ring for keyboard focus instead of the heavy page-wide outline; a small press-down when clicked.
+    "outline-none focus-visible:ring-2 focus-visible:ring-fg/40 active:scale-[0.97]",
+    active ? "font-semibold text-fg" : "text-fg-2 hover:bg-hover hover:text-fg",
   );
   const inner = (
     <>
-      {active && <motion.span layoutId="side-active" transition={spring} className="absolute inset-0 rounded-xl bg-mint/15 ring-1 ring-mint/30" />}
-      {active && <span aria-hidden className="absolute top-2 bottom-2 -left-3 w-1 rounded-r-full bg-mint-hover" />}
+      {active && <motion.span layoutId="side-active" transition={spring} className="absolute inset-0 rounded-xl bg-raised" />}
+      {active && <span aria-hidden className="absolute top-2 bottom-2 -left-3 w-1 rounded-r-full bg-fg" />}
       <I size={18} aria-hidden className={cn("relative shrink-0", active && "text-accent-fg")} />
       <span className="relative hidden truncate xl:inline">{label}</span>
     </>
@@ -152,7 +154,8 @@ function SideLink({ icon: I, label, href, active, onClick }: { icon: LucideIcon;
 function Sidebar({ pathname, user }: { pathname: string; user: User | null }) {
   const theme = useTheme();
   const learn = NAV.filter((n) => n.rail && n.href !== "/me");
-  const account = ["/me", "/plans", "/settings", "/support"].map((h) => NAV.find((n) => n.href === h)!);
+  // No "Me" here: the profile row at the bottom of the sidebar already links to /me.
+  const account = ["/plans", "/settings", "/support"].map((h) => NAV.find((n) => n.href === h)!);
   return (
     <aside className="sticky top-6 z-30 hidden min-h-[calc(100dvh-80px)] w-[72px] shrink-0 flex-col gap-5 rounded-rail border border-line bg-surface p-3 shadow-card lg:flex xl:w-60">
       <Link href="/" aria-label="Rakkoon home" className="flex items-center justify-center gap-2.5 xl:justify-start xl:px-1">

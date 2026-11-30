@@ -12,7 +12,6 @@ import { useId, useState, type ComponentProps, type ReactNode } from "react";
 import type { LucideIcon } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { pageMark } from "@/lib/activities";
-import { NAV } from "@/components/navItems";
 
 export const cn = (...parts: (string | false | null | undefined)[]) => parts.filter(Boolean).join(" ");
 
@@ -29,22 +28,16 @@ export function Page({ className, children, ...rest }: ComponentProps<"main">) {
 const MARK_PILL = { mint: "bg-mint/20 text-accent-fg", coral: "bg-coral/12 text-coral", link: "bg-link/12 text-link" };
 const MARK_DOT = { mint: "bg-mint", coral: "bg-coral", link: "bg-link" };
 
-/** Page title in a card: the page's nav icon, a section pill, title and subtitle, and optional actions on the right.
- * The icon and pill come from the URL, so pages only pass text. A mascot in `actions` peeks up from the card's bottom edge. */
+/** Page title in a card: a section pill, title and subtitle, and optional actions on the right.
+ * The pill comes from the URL, so pages only pass text. A mascot in `actions` peeks up from the card's bottom edge. */
 export function PageHeader({ title, subtitle, actions }: { title: ReactNode; subtitle?: ReactNode; actions?: ReactNode }) {
   const path = usePathname() ?? "";
   const mark = pageMark(path);
-  const Icon = NAV.find((n) => n.href !== "/" && (path === n.href || path.startsWith(n.href + "/")))?.icon;
   return (
     <header className="relative overflow-hidden rounded-card border border-line bg-surface px-5 py-6 shadow-card sm:px-8 sm:py-7">
       <div aria-hidden className="pointer-events-none absolute -bottom-24 right-40 size-40 rounded-full bg-peach/70" />
       <div className="relative flex flex-wrap items-center justify-between gap-x-6 gap-y-4">
         <div className="flex min-w-0 items-start gap-4">
-          {Icon && (
-            <span className="mt-1 grid size-12 shrink-0 place-items-center rounded-2xl bg-mint text-on-mint shadow-card sm:size-14">
-              <Icon size={24} aria-hidden />
-            </span>
-          )}
           <div className="flex min-w-0 flex-col gap-1.5">
             {mark && (
               <span className={cn("inline-flex h-6 w-fit items-center gap-1.5 rounded-full px-2.5 text-xs font-semibold", MARK_PILL[mark.tone])}>
@@ -167,7 +160,7 @@ type Tone = "neutral" | "mint" | "coral" | "danger" | "glass";
 const TONE: Record<Tone, string> = {
   neutral: "bg-raised text-fg",
   mint: "bg-mint text-on-mint",
-  coral: "bg-peach text-on-mint",
+  coral: "bg-peach text-fg", // the tint is light by day and dark at night, so the text follows the theme
   danger: "bg-danger/15 text-danger-fg",
   glass: "bg-white/10 text-on-dark",
 };

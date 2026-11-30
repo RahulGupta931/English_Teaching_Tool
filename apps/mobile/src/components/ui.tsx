@@ -54,7 +54,6 @@ const BTN: Record<ButtonTone, { bg: string; fg: string; border?: string }> = the
   grey: { bg: C.grey, fg: C.ink },
 }));
 
-const STICKER = new Set<ButtonTone>(["mint", "dark", "peach"]);
 
 export function Button({ title, onPress, tone = "mint", icon: I, busy, disabled, style, small }: {
   title: string; onPress?: () => void; tone?: ButtonTone; icon?: LucideIcon; busy?: boolean; disabled?: boolean; style?: StyleProp<ViewStyle>; small?: boolean;
@@ -71,9 +70,8 @@ export function Button({ title, onPress, tone = "mint", icon: I, busy, disabled,
         s.btn,
         small && { minHeight: 40, paddingHorizontal: 18 },
         { backgroundColor: t.bg, borderColor: t.border ?? t.bg, opacity: disabled ? 0.45 : 1 },
-        // Sticker press (DESIGN.md §4): filled buttons sit on a solid 4px shadow and sink into it when pressed.
-        STICKER.has(tone) && !disabled ? (pressed ? { transform: [{ translateY: 4 }] } : { boxShadow: `0 4px 0 0 ${C.sticker}` })
-          : pressed && { opacity: 0.85 },
+        // Sticker press (DESIGN.md §4): every button sits on a solid 4px shadow and sinks into it when pressed.
+        !disabled && (pressed ? { transform: [{ translateY: 4 }] } : { boxShadow: `0 4px 0 0 ${C.sticker}` }),
         style,
       ]}>
       {busy ? <ActivityIndicator color={t.fg} /> : (
@@ -115,17 +113,17 @@ export function Header({ title, subtitle, right, close }: { title?: string; subt
   );
 }
 
-/** Tab page title in a card (matches the web PageHeader): yellow icon tile or a custom `leading` (e.g. a photo),
+/** Tab page title in a card (matches the web PageHeader): an optional `leading` (e.g. a photo),
  * a small pill, the title and subtitle, a button on the right, and optional `art` (a mascot) peeking from the bottom edge. */
-export function PageTitle({ icon: I, leading, eyebrow, title, subtitle, right, art }: {
-  icon?: LucideIcon; leading?: ReactNode; eyebrow?: string; title: string; subtitle?: string; right?: ReactNode; art?: ReactNode;
+export function PageTitle({ leading, eyebrow, title, subtitle, right, art }: {
+  leading?: ReactNode; eyebrow?: string; title: string; subtitle?: string; right?: ReactNode; art?: ReactNode;
 }) {
   return (
     <View style={s.pageTitle}>
       <View pointerEvents="none" style={s.pageBlob2} />
       {art}
       <View style={{ flexDirection: "row", alignItems: "center", gap: 14 }}>
-        {leading ?? (I && <View style={s.pageIcon}><I size={24} color={C.onMint} strokeWidth={2.2} /></View>)}
+        {leading}
         <View style={{ flex: 1, gap: 3, paddingRight: art ? 70 : 0 }}>
           {!!eyebrow && <View style={s.pagePill}><View style={s.pageDot} /><Text style={s.pagePillText}>{eyebrow}</Text></View>}
           <Text style={s.pageH1} numberOfLines={1}>{title}</Text>
@@ -333,7 +331,6 @@ export const s = themed(() => StyleSheet.create({
   card: { backgroundColor: C.surface, borderRadius: 20, padding: 18 },
   pageTitle: { backgroundColor: C.surface, borderRadius: 24, padding: 16, marginTop: 8, overflow: "hidden", borderWidth: 1, borderColor: C.line },
   pageBlob2: { position: "absolute", bottom: -70, right: 90, width: 110, height: 110, borderRadius: 55, backgroundColor: C.peachSoft, opacity: 0.7 },
-  pageIcon: { width: 52, height: 52, borderRadius: 16, backgroundColor: C.mint, alignItems: "center", justifyContent: "center" },
   pagePill: { flexDirection: "row", alignItems: "center", gap: 5, alignSelf: "flex-start", backgroundColor: C.mintSoft, borderRadius: 999, paddingHorizontal: 9, paddingVertical: 3 },
   pageDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: C.mint },
   pagePillText: { fontFamily: F.bold, fontSize: 11, color: C.ink },

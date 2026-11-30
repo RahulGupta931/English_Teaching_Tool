@@ -1,6 +1,6 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { router, useFocusEffect } from "expo-router";
-import { AudioLines, Check, ChevronRight, LayoutGrid, Link2, Trophy, type LucideIcon } from "lucide-react-native";
+import { AudioLines, Check, ChevronRight, LayoutGrid, Link2, type LucideIcon } from "lucide-react-native";
 import { useCallback, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { Mascot } from "@/components/Brand";
@@ -28,7 +28,7 @@ export default function Games() {
 
   return (
     <Screen scroll style={{ paddingBottom: 120, gap: 18 }} onRefresh={refresh}>
-      <PageTitle icon={Trophy} eyebrow="Daily games" title="Games" subtitle="Quick games for new words and clearer speech."
+      <PageTitle eyebrow="Daily games" title="Games" subtitle="Quick games for new words and clearer speech."
         art={<Mascot pose="run" width={96} style={{ position: "absolute", right: -4, bottom: -20 }} />} />
 
       <GreenCard style={{ gap: 14 }}>

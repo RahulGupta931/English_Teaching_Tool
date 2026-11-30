@@ -126,6 +126,30 @@ def me(user: dict = Depends(current_user)):
     }
 
 
+@router.get("/me/stats")
+def stats(user: dict = Depends(current_user)):
+    """All-time totals for the profile's analysis: practice and scores per activity, mistakes per type, recent consistency.
+    Separate from /me, which every screen loads, because only the profile page needs these."""
+    uid = user["id"]
+    with db.connect() as con:
+        by_kind = [dict(r) for r in con.execute(
+            "select kind, count(*) as sessions, coalesce(sum(xp), 0) as xp, round(avg(score)) as avg_score, max(score) as best "
+            "from activities where user_id = ? group by kind order by count(*) desc, kind", (uid,))]
+        by_type = [dict(r) for r in con.execute(
+            "select type, count(*) as count from mistakes where user_id = ? group by type order by count(*) desc, type", (uid,))]
+        # Days practised in the last 30, counted in India time like streaks are (created_at is UTC text).
+        days = con.execute(
+            "select count(distinct ((created_at::timestamp at time zone 'UTC') at time zone 'Asia/Kolkata')::date) as n "
+            "from activities where user_id = ? and created_at::timestamp >= (now() at time zone 'UTC') - interval '30 days'",
+            (uid,)).fetchone()["n"]
+    return {
+        "by_kind": [{**k, "avg_score": None if k["avg_score"] is None else int(k["avg_score"])} for k in by_kind],
+        "mistakes_by_type": by_type,
+        "active_days_30": days,
+        "sessions": sum(k["sessions"] for k in by_kind),
+    }
+
+
 @router.patch("/me")
 def update_settings(body: Settings, user: dict = Depends(current_user)):
     with db.connect() as con:
