@@ -15,6 +15,7 @@
   --hero-to: #3a3844;
   --coral: #6b5b95; /* Fur lavender, the mascot's colour: 5.6:1 as text on cream */
   --peach: #ece7f5;
+  --pink: #ff8a97; /* Speaking group: icon tiles and card glow; ink text on it is 6.3:1 */
   --danger: #d92d20;
   --rail-from: #2b2a33;
   --rail-to: #1a1920;
@@ -23,10 +24,6 @@
 
   /* Day */
   --bg-from: #fff8ec;
-  --bg-to: #fff8ec;
-  --bg-glow: rgb(253 185 19 / 0.08);
-  --shell: rgb(255 255 255 / 0.7);
-  --shell-border: #e9e1d3;
   --surface: #ffffff;
   --surface-solid: #ffffff; /* opaque card colour (lens copy) */
   --surface-raised: #f4eee3;
@@ -57,10 +54,6 @@
 
 :root[data-theme="night"] {
   --bg-from: #1a1920;
-  --bg-to: #1a1920;
-  --bg-glow: rgb(253 185 19 / 0.04);
-  --shell: rgb(36 35 44 / 0.7);
-  --shell-border: rgb(255 255 255 / 0.08);
   --surface: #24232c;
   --surface-solid: #24232c;
   --surface-raised: #2f2d38;
@@ -107,6 +100,7 @@
   --color-on-coral: var(--on-coral);
   --color-link: var(--link);
   --color-peach: var(--peach);
+  --color-pink: var(--pink);
   --color-danger: var(--danger);
   --color-danger-fg: var(--danger-fg);
   --color-on-dark: var(--on-dark);
@@ -115,7 +109,6 @@
   --color-chat-sent: var(--chat-sent);
   --color-chat-received: var(--chat-received);
 
-  --radius-shell: 28px;
   --radius-rail: 24px;
   --radius-card: 24px;
   --radius-tile: 16px;

@@ -1,4 +1,4 @@
-"use client"; // the drifting gradient background uses framer-motion
+"use client"; // the drifting background uses framer-motion
 
 import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
@@ -20,14 +20,17 @@ export function ActivityCard({ a, meta, span }: { a: Activity; meta?: string; sp
       span === "sm" && "sm:col-span-2 lg:col-span-1",
       span === "lg" && "lg:col-span-3",
     )}>
-      {/* Slow drifting colour blob behind the content: paused for anyone who prefers reduced motion */}
-      <motion.span
-        aria-hidden
-        className="pointer-events-none absolute -top-10 -right-10 size-40 rounded-full opacity-[0.14] blur-2xl transition-opacity duration-300 group-hover:opacity-25"
+      {/* Two soft colour blobs drift slowly behind the content; they stand still for anyone who prefers reduced motion. */}
+      <motion.span aria-hidden
+        className="pointer-events-none absolute -top-12 -right-12 size-44 rounded-full opacity-25 blur-2xl transition-opacity duration-300 group-hover:opacity-40"
         style={{ background: tone.blob }}
-        animate={reduceMotion ? undefined : { x: [0, -14, 6, 0], y: [0, 10, -8, 0] }}
-        transition={{ duration: 9, repeat: Infinity, ease: "easeInOut" }}
-      />
+        animate={reduceMotion ? undefined : { x: [0, -28, 10, 0], y: [0, 18, -12, 0], scale: [1, 1.12, 0.95, 1] }}
+        transition={{ duration: 10, repeat: Infinity, ease: "easeInOut" }} />
+      <motion.span aria-hidden
+        className="pointer-events-none absolute -bottom-16 -left-10 size-36 rounded-full opacity-15 blur-2xl transition-opacity duration-300 group-hover:opacity-30"
+        style={{ background: tone.blob }}
+        animate={reduceMotion ? undefined : { x: [0, 24, -8, 0], y: [0, -14, 10, 0] }}
+        transition={{ duration: 13, repeat: Infinity, ease: "easeInOut", delay: 1.5 }} />
       <div className="relative flex items-start justify-between">
         <IconTile icon={a.icon} tone={tone.icon} size={44} />
         <span className="grid size-9 place-items-center rounded-full bg-raised text-fg-2 transition group-hover:bg-mint group-hover:text-on-mint">

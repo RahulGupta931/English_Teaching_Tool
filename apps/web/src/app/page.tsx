@@ -36,6 +36,26 @@ const PLAN = [
   { kind: "roleplay", title: "Role-play", text: "Talk with an AI partner about your day", time: "5 min", href: "/roleplay", icon: MessagesSquare },
 ];
 
+const greeting = (hour: number) => (hour < 5 ? "Hi" : hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening");
+
+// A different tip each day, for days with nothing more specific to say.
+const TIPS = [
+  "Speak out loud today, even for one minute. It all adds up.",
+  "Small mistakes are how you learn. Say it anyway!",
+  "Try today's Daily Word, then use it in a sentence.",
+  "A two-minute JAM is a great warm-up for your voice.",
+  "Read a reply aloud twice: the second time is always smoother.",
+];
+
+/** One encouraging line under the greeting: today's plan, the streak, or a daily tip. */
+function todayLine(streak: number, practisedToday: boolean, planComplete: boolean) {
+  if (planComplete) return "You've finished today's plan. Brilliant work!";
+  if (streak > 0 && !practisedToday) return `Keep your ${streak}-day streak alive: one short practice today does it.`;
+  if (streak > 0) return `Day ${streak} of your streak. Nice going, keep it up!`;
+  const day = Math.floor(Date.now() / 86_400_000);
+  return TIPS[day % TIPS.length];
+}
+
 // The API stores activity times in UTC as "YYYY-MM-DD HH:MM:SS".
 const when = (utc: string) => new Date(utc.replace(" ", "T") + "Z");
 const localDay = (utc: string) => when(utc).toDateString();
@@ -89,8 +109,11 @@ function Dashboard() {
   return (
     <Page>
       <PageHeader
-        title={`Hi ${user.name.split(" ")[0]}!`}
-        subtitle={new Date().toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" })}
+        title={`${greeting(new Date().getHours())}, ${user.name.split(" ")[0]}!`}
+        subtitle={<>
+          <span className="font-medium text-fg">{todayLine(user.streak, doneToday.size > 0, planDone === PLAN.length)}</span>
+          <span className="block text-sm text-fg-3">{new Date().toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" })}</span>
+        </>}
         actions={<Mascot priority className="-mb-12 w-20 sm:w-28" />}
       />
 

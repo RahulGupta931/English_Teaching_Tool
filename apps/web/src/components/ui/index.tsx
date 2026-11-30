@@ -25,8 +25,8 @@ export function Page({ className, children, ...rest }: ComponentProps<"main">) {
   );
 }
 
-const MARK_PILL = { mint: "bg-mint/20 text-accent-fg", coral: "bg-coral/12 text-coral", link: "bg-link/12 text-link" };
-const MARK_DOT = { mint: "bg-mint", coral: "bg-coral", link: "bg-link" };
+const MARK_PILL = { mint: "bg-mint/20 text-accent-fg", pink: "bg-pink/25 text-fg", coral: "bg-coral/12 text-coral", link: "bg-link/12 text-link" };
+const MARK_DOT = { mint: "bg-mint", pink: "bg-pink", coral: "bg-coral", link: "bg-link" };
 
 /** Page title in a card: a section pill, title and subtitle, and optional actions on the right.
  * The pill comes from the URL, so pages only pass text. A mascot in `actions` peeks up from the card's bottom edge. */
@@ -35,7 +35,6 @@ export function PageHeader({ title, subtitle, actions }: { title: ReactNode; sub
   const mark = pageMark(path);
   return (
     <header className="relative overflow-hidden rounded-card border border-line bg-surface px-5 py-6 shadow-card sm:px-8 sm:py-7">
-      <div aria-hidden className="pointer-events-none absolute -bottom-24 right-40 size-40 rounded-full bg-peach/70" />
       <div className="relative flex flex-wrap items-center justify-between gap-x-6 gap-y-4">
         <div className="flex min-w-0 items-start gap-4">
           <div className="flex min-w-0 flex-col gap-1.5">
@@ -288,8 +287,8 @@ export function AvatarStack({ people, max = 4, size = 32 }: { people: { name: st
 
 /* ---------- List row ---------- */
 
-export function IconTile({ icon: I, tone = "raised", size = 40 }: { icon: LucideIcon; tone?: "raised" | "mint" | "hero" | "coral" | "link"; size?: number }) {
-  const cls = { raised: "bg-raised text-accent-fg", mint: "bg-mint text-on-mint", hero: "bg-white/10 text-mint", coral: "bg-coral/15 text-coral", link: "bg-link/15 text-link" }[tone];
+export function IconTile({ icon: I, tone = "raised", size = 40 }: { icon: LucideIcon; tone?: "raised" | "mint" | "pink" | "hero" | "coral" | "link"; size?: number }) {
+  const cls = { raised: "bg-raised text-accent-fg", mint: "bg-mint text-on-mint", pink: "bg-pink text-on-mint", hero: "bg-white/10 text-mint", coral: "bg-coral/15 text-coral", link: "bg-link/15 text-link" }[tone];
   return (
     <span className={cn("grid shrink-0 place-items-center rounded-xl", cls)} style={{ width: size, height: size }}>
       <I size={size * 0.45} aria-hidden />

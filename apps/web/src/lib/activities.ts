@@ -19,14 +19,14 @@ export const ACTIVITIES: Activity[] = [
 ];
 
 /** One colour per group, so Practice reads as three families of cards rather than one flat list. */
-export const GROUP_TONE: Record<Group, { icon: "mint" | "coral" | "link"; blob: string; ring: string }> = {
-  Speaking: { icon: "mint", blob: "var(--mint)", ring: "hover:ring-mint/40" },
+export const GROUP_TONE: Record<Group, { icon: "mint" | "pink" | "coral" | "link"; blob: string; ring: string }> = {
+  Speaking: { icon: "pink", blob: "var(--pink)", ring: "hover:ring-pink/50" },
   Games: { icon: "coral", blob: "var(--coral)", ring: "hover:ring-coral/40" },
   Tests: { icon: "link", blob: "var(--link)", ring: "hover:ring-link/40" },
 };
 
 /** What a page heading shows above its title: colour and section label, looked up from the URL. */
-export type PageMark = { tone: "mint" | "coral" | "link"; label: string };
+export type PageMark = { tone: "mint" | "pink" | "coral" | "link"; label: string };
 const OTHER_PAGES: Record<string, PageMark> = {
   "/practice": { tone: "mint", label: "Learn" },
   "/mistakes": { tone: "coral", label: "Review" },

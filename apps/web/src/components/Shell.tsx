@@ -8,7 +8,7 @@ import { AppNotice } from "./AppNotice";
 import { Nav } from "./Nav";
 import { CommandPalette } from "./CommandPalette";
 
-/** The big rounded app container: rail on the left (1024px+), content on the right. */
+/** App layout: rail on the left (1024px+), content on the right, straight on the page background (no frame around them). */
 export function Shell({ children }: { children: ReactNode }) {
   const token = useToken();
   // Admin has its own sign-in and header: no learner rail or public site bar.
@@ -20,7 +20,7 @@ export function Shell({ children }: { children: ReactNode }) {
         className={
           signedOut
             ? "relative flex min-h-dvh flex-1 flex-col" // landing: top bar, full width
-            : "relative flex min-h-dvh flex-1 flex-col lg:m-6 lg:min-h-[calc(100dvh-48px)] lg:flex-row lg:items-start lg:gap-4 lg:rounded-shell lg:border lg:border-[var(--shell-border)] lg:bg-[var(--shell)] lg:p-4 lg:backdrop-blur-xl"
+            : "relative flex min-h-dvh flex-1 flex-col lg:flex-row lg:items-start lg:gap-6 lg:p-6"
         }
       >
         <Nav />
