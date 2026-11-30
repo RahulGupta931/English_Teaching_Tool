@@ -1,11 +1,11 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { router, useFocusEffect } from "expo-router";
-import { AudioLines, Check, ChevronRight, LayoutGrid, Link2, type LucideIcon } from "lucide-react-native";
+import { AudioLines, Check, ChevronRight, LayoutGrid, Link2, Trophy, type LucideIcon } from "lucide-react-native";
 import { useCallback, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { Mascot } from "@/components/Brand";
 import { TWISTER_LEVEL_KEY } from "@/components/PracticeList";
-import { Button, Chip, GreenCard, H1, IconTile, Muted, Screen } from "@/components/ui";
+import { Button, Chip, GreenCard, IconTile, Muted, PageTitle, Screen } from "@/components/ui";
 import { doneToday } from "@/lib/activity";
 import { useSession } from "@/lib/session";
 import { C, F, themed } from "@/lib/theme";
@@ -28,13 +28,8 @@ export default function Games() {
 
   return (
     <Screen scroll style={{ paddingBottom: 120, gap: 18 }} onRefresh={refresh}>
-      <View style={{ marginTop: 8, flexDirection: "row", alignItems: "flex-end", gap: 8 }}>
-        <View style={{ flex: 1, gap: 4 }}>
-          <H1 style={{ fontSize: 32 }}>Games</H1>
-          <Muted>Quick games for new words and clearer speech.</Muted>
-        </View>
-        <Mascot pose="run" width={92} style={{ marginBottom: -12 }} />
-      </View>
+      <PageTitle icon={Trophy} eyebrow="Daily games" title="Games" subtitle="Quick games for new words and clearer speech."
+        art={<Mascot pose="run" width={96} style={{ position: "absolute", right: -4, bottom: -20 }} />} />
 
       <GreenCard style={{ gap: 14 }}>
         <View style={s.between}>

@@ -10,7 +10,7 @@ import { MistakeList } from "@/components/Results";
 import { ProfileForm, NewPassword } from "@/components/Auth";
 import { Landing } from "@/components/landing/Landing";
 import {
-  ButtonLink, Card, CardTitle, EmptyState, Flourish, IconTile, ListRow, Page, Pill, Skeleton, Tabs, cn,
+  ButtonLink, Card, CardTitle, EmptyState, Flourish, IconTile, ListRow, Page, PageHeader, Pill, Skeleton, Tabs, cn,
 } from "@/components/ui";
 import { Badge } from "@/components/ui/badge";
 import { Card as UiCard, CardContent, CardDescription, CardHeader, CardTitle as UiCardTitle } from "@/components/ui/card";
@@ -88,13 +88,11 @@ function Dashboard() {
 
   return (
     <Page>
-      <header className="flex items-end justify-between gap-4">
-        <div className="flex flex-col gap-1">
-          <p className="text-sm font-medium text-fg-2">{new Date().toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" })}</p>
-          <h1 className="text-[2rem] font-semibold tracking-[-0.02em] sm:text-[2.5rem]">Hi {user.name.split(" ")[0]}!</h1>
-        </div>
-        <Mascot priority className="-mb-5 w-20 shrink-0 sm:w-28" />
-      </header>
+      <PageHeader
+        title={`Hi ${user.name.split(" ")[0]}!`}
+        subtitle={new Date().toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" })}
+        actions={<Mascot priority className="-mb-12 w-20 sm:w-28" />}
+      />
 
       <div className="stagger grid gap-5 lg:grid-cols-12 lg:gap-6">
         {/* Your progress: streak and week, XP, level and speaking time in one card */}

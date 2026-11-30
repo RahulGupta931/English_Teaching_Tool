@@ -1,13 +1,12 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { router, useFocusEffect } from "expo-router";
-import { BookX, Flame, Search, Sparkles, X, type LucideIcon } from "lucide-react-native";
+import { BookX, Flame, LayoutGrid, Search, Sparkles, X, type LucideIcon } from "lucide-react-native";
 import { useCallback, useState } from "react";
 import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { useSession } from "@/lib/session";
 import { C, F, themed } from "@/lib/theme";
 import { ACTIVITIES, ActivityCard, groupTone, type Group } from "./Activities";
-import { Mascot } from "./Brand";
-import { H1, IconTile, Muted, RoundButton, Screen, s as ui } from "./ui";
+import { IconTile, Muted, PageTitle, RoundButton, Screen, s as ui } from "./ui";
 
 export const TWISTER_LEVEL_KEY = "twister-unlocked";
 
@@ -39,14 +38,8 @@ export function PracticeList({ title, initial = "All" }: { title: string; initia
 
   return (
     <Screen scroll style={{ paddingBottom: 120, gap: 18 }} onRefresh={refresh}>
-      <View style={s.top}>
-        <View style={{ flex: 1 }}>
-          <H1 style={{ fontSize: 30 }}>{title}</H1>
-          <Muted>Speaking, games and tests, all in one place.</Muted>
-        </View>
-        <Mascot pose="sit" width={64} style={{ alignSelf: "flex-end", marginBottom: -8 }} />
-        <RoundButton icon={query === null ? Search : X} label={query === null ? "Search" : "Close search"} onPress={() => setQuery(query === null ? "" : null)} />
-      </View>
+      <PageTitle icon={LayoutGrid} eyebrow="Learn" title={title} subtitle="Speaking, games and tests, all in one place."
+        right={<RoundButton icon={query === null ? Search : X} label={query === null ? "Search" : "Close search"} onPress={() => setQuery(query === null ? "" : null)} />} />
 
       {/* Quick stats, as on web */}
       <View style={{ flexDirection: "row", gap: 10 }}>

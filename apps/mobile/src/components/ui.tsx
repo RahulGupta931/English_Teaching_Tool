@@ -115,6 +115,28 @@ export function Header({ title, subtitle, right, close }: { title?: string; subt
   );
 }
 
+/** Tab page title in a card (matches the web PageHeader): yellow icon tile or a custom `leading` (e.g. a photo),
+ * a small pill, the title and subtitle, a button on the right, and optional `art` (a mascot) peeking from the bottom edge. */
+export function PageTitle({ icon: I, leading, eyebrow, title, subtitle, right, art }: {
+  icon?: LucideIcon; leading?: ReactNode; eyebrow?: string; title: string; subtitle?: string; right?: ReactNode; art?: ReactNode;
+}) {
+  return (
+    <View style={s.pageTitle}>
+      <View pointerEvents="none" style={s.pageBlob2} />
+      {art}
+      <View style={{ flexDirection: "row", alignItems: "center", gap: 14 }}>
+        {leading ?? (I && <View style={s.pageIcon}><I size={24} color={C.onMint} strokeWidth={2.2} /></View>)}
+        <View style={{ flex: 1, gap: 3, paddingRight: art ? 70 : 0 }}>
+          {!!eyebrow && <View style={s.pagePill}><View style={s.pageDot} /><Text style={s.pagePillText}>{eyebrow}</Text></View>}
+          <Text style={s.pageH1} numberOfLines={1}>{title}</Text>
+          {!!subtitle && <Muted numberOfLines={2} style={{ fontSize: 13 }}>{subtitle}</Muted>}
+        </View>
+        {right}
+      </View>
+    </View>
+  );
+}
+
 type ChipTone = "mint" | "peach" | "grey" | "white" | "dark" | "mintSoft" | "glass";
 const CHIP: Record<ChipTone, { bg: string; fg: string }> = themed(() => ({
   mint: { bg: C.mint, fg: C.onMint },
@@ -309,6 +331,13 @@ export const s = themed(() => StyleSheet.create({
   stepNum: { width: 26, height: 26, borderRadius: 13, backgroundColor: C.ink, alignItems: "center", justifyContent: "center" },
   stepNumText: { fontFamily: F.bold, color: C.onInk, fontSize: 13 },
   card: { backgroundColor: C.surface, borderRadius: 20, padding: 18 },
+  pageTitle: { backgroundColor: C.surface, borderRadius: 24, padding: 16, marginTop: 8, overflow: "hidden", borderWidth: 1, borderColor: C.line },
+  pageBlob2: { position: "absolute", bottom: -70, right: 90, width: 110, height: 110, borderRadius: 55, backgroundColor: C.peachSoft, opacity: 0.7 },
+  pageIcon: { width: 52, height: 52, borderRadius: 16, backgroundColor: C.mint, alignItems: "center", justifyContent: "center" },
+  pagePill: { flexDirection: "row", alignItems: "center", gap: 5, alignSelf: "flex-start", backgroundColor: C.mintSoft, borderRadius: 999, paddingHorizontal: 9, paddingVertical: 3 },
+  pageDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: C.mint },
+  pagePillText: { fontFamily: F.bold, fontSize: 11, color: C.ink },
+  pageH1: { fontFamily: F.display, fontSize: 26, lineHeight: 31, color: C.ink },
   list: { backgroundColor: C.surface, borderRadius: 20, overflow: "hidden" },
   row: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 16, paddingVertical: 12 },
   rowLine: { borderTopWidth: 1, borderTopColor: C.line },

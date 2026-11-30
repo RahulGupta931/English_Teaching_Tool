@@ -2,6 +2,7 @@
   "cli": { "appVersionSource": "local" },
   "build": {
     "production": {
+      "autoIncrement": true,
       "android": { "buildType": "app-bundle" },
       "env": {
         "EXPO_PUBLIC_API_URL": "https://api-lyart-nu-85.vercel.app",

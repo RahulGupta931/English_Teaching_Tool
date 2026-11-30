@@ -2,7 +2,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useSyncExternalStore } from "react";
 
 // Rakkoon design system (DESIGN.md): ink #2B2A33, cream #FFF8EC, Spark yellow #FDB913, Blush pink #F26B7A.
-// Legacy names: mint = Spark yellow, purple/peach = Blush pink, green/green2 = ink. Night mirrors apps/web/src/styles/theme.css.
+// Legacy names: mint = Spark yellow, purple/peach = Fur lavender (the mascot), green/green2 = ink. Night mirrors apps/web/src/styles/theme.css.
 const DAY = {
   bg: "#FFF8EC",
   surface: "#FFFFFF", // cards, lists, inputs
@@ -15,16 +15,16 @@ const DAY = {
   mintSoft: "#FFF0C2",
   mintTile: "#FFE08A", // Spark used as a card/tile background
   halo: "#FFE08A",
-  peach: "#E0526A", // Blush, a touch deeper so large accent text passes 3:1 on cream
-  peachSoft: "#FDE3E6",
+  peach: "#8E7CC3", // Fur lavender accent: passes 3:1 as large text on cream and on ink cards
+  peachSoft: "#ECE7F5",
   grey: "#E9E1D3",
   absent: "#D9D1C3",
   progress: "#8A5E00", // readable amber for text and icons on light surfaces (Spark fails as text)
   red: "#D92D20",
   redText: "#D92D20",
   redSoft: "#FDE4E1",
-  onMint: "#2B2A33", // text on Spark or Blush: stays ink in both themes, never white
-  purple: "#C9304A", // Games group and highlights (web: --coral)
+  onMint: "#2B2A33", // text on Spark or lavender: stays ink in both themes, never white
+  purple: "#6B5B95", // Games group and highlights, the mascot's lavender (web: --coral)
   blue: "#5E5866", // Tests group (Fur); links are ink
   blueSoft: "#EEEAF0",
   chatSent: "#FDB913", // learner's own messages
@@ -48,7 +48,7 @@ const NIGHT: typeof DAY = {
   mintSoft: "#3A2E10",
   mintTile: "#5C4510",
   halo: "#5C4510",
-  peachSoft: "#3A1E24",
+  peachSoft: "#2E2A3D",
   grey: "#3A3844",
   absent: "#5E5866",
   progress: "#FDB913",
@@ -57,7 +57,7 @@ const NIGHT: typeof DAY = {
   redSoft: "#450A0A",
   chatReceived: "#2F2D38",
   onInk: "#1A1920",
-  purple: "#FF8A97",
+  purple: "#B9A8E0",
   blue: "#B4AAB8",
   blueSoft: "#2F2D38",
   inkIcon: "#2B2A33",

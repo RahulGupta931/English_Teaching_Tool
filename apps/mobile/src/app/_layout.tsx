@@ -8,6 +8,7 @@ import { useEffect, useState } from "react";
 import { ActivityIndicator, Alert, Image, Linking, View } from "react-native";
 import { Body, Button, H1, Loading, Screen } from "@/components/ui";
 import { APP_VERSION, isOlder, useAppConfig } from "@/lib/appConfig";
+import { clearNotifications, syncNotifications } from "@/lib/reminders";
 import { SessionProvider, useSession } from "@/lib/session";
 import { C, loadTheme, useTheme } from "@/lib/theme";
 
@@ -38,6 +39,12 @@ function Gate({ fonts, theme }: { fonts: boolean; theme: string }) {
   useEffect(() => {
     if (loaded) SplashScreen.hideAsync();
   }, [loaded]);
+  // Re-plan reminders, streak and plan alerts whenever the profile loads (app open, tab focus, after practice);
+  // clear them on sign-out so the next person on this phone doesn't get them.
+  useEffect(() => {
+    if (me) void syncNotifications(me);
+    else if (session === null) void clearNotifications();
+  }, [me, session]);
   const mustUpdate = !!config && isOlder(APP_VERSION, config.min_version);
   const mayUpdate = !!config && !mustUpdate && isOlder(APP_VERSION, config.latest_version);
   useEffect(() => {

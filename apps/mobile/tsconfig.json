@@ -18,6 +18,7 @@
     "expo-env.d.ts"
   ],
   "exclude": [
-    "src/lib/wav.check.ts"
+    "src/lib/wav.check.ts",
+    "src/lib/notifyPlan.check.ts"
   ]
 }

@@ -1,10 +1,10 @@
 import { useFocusEffect, router, type Href } from "expo-router";
-import { Check, ChevronRight, Flame, Megaphone, X, GraduationCap, History, LayoutGrid, MessagesSquare, Settings, Sparkles, Target, Timer, Trophy, Zap, type LucideIcon } from "lucide-react-native";
+import { Check, ChevronRight, Flame, House, Megaphone, X, GraduationCap, History, LayoutGrid, MessagesSquare, Sparkles, Target, Timer, Trophy, Zap, type LucideIcon } from "lucide-react-native";
 import { useCallback, useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Image, Pressable, StyleSheet, Text, View } from "react-native";
 import { ACTIVITIES, ActivityCard, kindIcon } from "@/components/Activities";
 import { Mascot } from "@/components/Brand";
-import { Button, Card, Chip, Em, GreenCard, H1, H2, IconTile, Label, MistakeCard, Muted, RoundButton, Screen } from "@/components/ui";
+import { Button, Card, Chip, Em, GreenCard, H2, IconTile, MistakeCard, Muted, PageTitle, Screen } from "@/components/ui";
 import { ago, doneToday as doneTodayOf, KINDS, localDay, when } from "@/lib/activity";
 import type { Me } from "@/lib/api";
 import { useAppConfig } from "@/lib/appConfig";
@@ -45,16 +45,13 @@ export default function Home() {
 
   return (
     <Screen scroll style={{ paddingBottom: 120, gap: 20 }} onRefresh={refresh}>
-      <View style={[s.between, { marginTop: 8 }]}>
-        <View>
-          <Label>{new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" })}</Label>
-          <H1 style={{ fontSize: 30 }}>Hi {user.name.split(" ")[0]}!</H1>
-        </View>
-        <View style={{ flexDirection: "row", alignItems: "flex-end", gap: 6 }}>
-          <Mascot width={72} style={{ marginBottom: -10 }} />
-          <RoundButton icon={Settings} label="Settings" onPress={() => router.push("/settings")} />
-        </View>
-      </View>
+      <PageTitle
+        icon={House}
+        leading={user.avatar_url ? <Image source={{ uri: user.avatar_url }} style={s.photo} accessibilityLabel={user.name} /> : undefined}
+        eyebrow={new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" })}
+        title={`Hi ${user.name.split(" ")[0]}!`}
+        subtitle="Ready for today's practice?"
+      />
 
       {!!config?.announcement && config.announcement !== hidden && (
         <View style={s.notice} accessibilityRole="summary">
@@ -71,10 +68,12 @@ export default function Home() {
         <Text style={s.cardTitle}>Your progress</Text>
         <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
           <View style={s.flame}><Flame size={20} color={C.purple} strokeWidth={2.4} /></View>
-          <View>
+          <View style={{ flex: 1 }}>
             <Text style={s.big}>{user.streak} {user.streak === 1 ? "day" : "days"}</Text>
             <Muted style={{ fontSize: 12 }}>{user.streak ? "Current streak" : "Practise today to start a streak"}</Muted>
           </View>
+          {/* Cheering you on, in the empty right side of the streak row. */}
+          <Mascot width={70} style={{ marginVertical: -10 }} />
         </View>
         <WeekDots activities={me.activities} />
         <View style={{ flexDirection: "row", gap: 10 }}>
@@ -280,6 +279,7 @@ const s = themed(() => StyleSheet.create({
   notice: { flexDirection: "row", alignItems: "flex-start", gap: 10, backgroundColor: C.surface, borderRadius: 16, padding: 14, borderWidth: 1, borderColor: C.line },
   noticeText: { flex: 1, fontFamily: F.medium, fontSize: 14, lineHeight: 20, color: C.ink },
   between: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
+  photo: { width: 52, height: 52, borderRadius: 16 },
   todayTitle: { fontFamily: F.extrabold, fontSize: 22, lineHeight: 27, letterSpacing: -0.5, color: C.onDark },
   onDarkSmall: { fontFamily: F.medium, fontSize: 12, color: C.onDarkMuted },
   heroTrack: { height: 6, borderRadius: 3, backgroundColor: "rgba(255,255,255,0.15)", overflow: "hidden" },

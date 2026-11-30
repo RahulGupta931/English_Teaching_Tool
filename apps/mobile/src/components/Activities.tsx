@@ -3,6 +3,7 @@ import { AudioLines, Briefcase, ChevronRight, GraduationCap, LayoutGrid, Link2, 
 import { useEffect, useState } from "react";
 import { AccessibilityInfo, Animated, Easing, Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from "react-native";
 import { C, F, themed } from "@/lib/theme";
+import { Mascot } from "./Brand";
 import { IconTile, Muted } from "./ui";
 
 export type Group = "Speaking" | "Games" | "Tests";
@@ -60,6 +61,8 @@ export function ActivityCard({ a, meta, full, style }: { a: Activity; meta?: str
     <Pressable accessibilityRole="button" accessibilityLabel={`${a.title}. ${a.text}`} onPress={() => router.push(a.href)}
       style={({ pressed }) => [s.card, full && { width: "100%" }, pressed && { opacity: 0.85 }, style]}>
       <DriftBlob color={tone.blob} />
+      {/* The wide Tongue Twister card has empty space on the right: the mascot sits there, behind the text. */}
+      {a.kind === "tongue_twister" && <Mascot pose="sit" width={112} style={s.mascot} />}
       <View style={s.topRow}>
         <IconTile icon={a.icon} bg={tone.bg} color={tone.fg} size={40} />
         <View style={s.chevron}><ChevronRight size={16} color={C.muted} /></View>
@@ -74,6 +77,7 @@ export function ActivityCard({ a, meta, full, style }: { a: Activity; meta?: str
 const s = themed(() => StyleSheet.create({
   card: { width: "48%", flexGrow: 1, backgroundColor: C.surface, borderRadius: 20, padding: 14, gap: 4, overflow: "hidden" },
   blob: { position: "absolute", top: -40, right: -40, width: 130, height: 130, borderRadius: 65, opacity: 0.16 },
+  mascot: { position: "absolute", right: 34, bottom: -18 },
   topRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 6 },
   chevron: { width: 28, height: 28, borderRadius: 14, backgroundColor: C.bg, alignItems: "center", justifyContent: "center" },
   title: { fontFamily: F.bold, fontSize: 15, color: C.ink },

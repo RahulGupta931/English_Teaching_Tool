@@ -12,6 +12,7 @@ import { useId, useState, type ComponentProps, type ReactNode } from "react";
 import type { LucideIcon } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { pageMark } from "@/lib/activities";
+import { NAV } from "@/components/navItems";
 
 export const cn = (...parts: (string | false | null | undefined)[]) => parts.filter(Boolean).join(" ");
 
@@ -25,26 +26,38 @@ export function Page({ className, children, ...rest }: ComponentProps<"main">) {
   );
 }
 
-/** 40px title with the subtitle directly under it; optional actions on the right. */
-const MARK_TEXT = { mint: "text-accent-fg", coral: "text-coral", link: "text-link" };
+const MARK_PILL = { mint: "bg-mint/20 text-accent-fg", coral: "bg-coral/12 text-coral", link: "bg-link/12 text-link" };
 const MARK_DOT = { mint: "bg-mint", coral: "bg-coral", link: "bg-link" };
 
-/** Page title. Activity and account pages get a coloured section label from their URL. */
+/** Page title in a card: the page's nav icon, a section pill, title and subtitle, and optional actions on the right.
+ * The icon and pill come from the URL, so pages only pass text. A mascot in `actions` peeks up from the card's bottom edge. */
 export function PageHeader({ title, subtitle, actions }: { title: ReactNode; subtitle?: ReactNode; actions?: ReactNode }) {
-  const mark = pageMark(usePathname() ?? "");
+  const path = usePathname() ?? "";
+  const mark = pageMark(path);
+  const Icon = NAV.find((n) => n.href !== "/" && (path === n.href || path.startsWith(n.href + "/")))?.icon;
   return (
-    <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4 border-b border-line pb-6">
-      <div className="flex min-w-0 flex-col gap-2">
-        {mark && (
-          <span className={cn("inline-flex w-fit items-center gap-2 text-xs font-semibold", MARK_TEXT[mark.tone])}>
-            <span className={cn("size-1.5 rounded-full", MARK_DOT[mark.tone])} aria-hidden />
-            {mark.label}
-          </span>
-        )}
-        <h1 className="text-[1.875rem] leading-[1.1] font-bold tracking-[-0.03em] text-balance text-fg sm:text-[2.5rem]">{title}</h1>
-        {subtitle && <p className="max-w-2xl text-[0.9375rem] leading-relaxed text-pretty text-fg-2">{subtitle}</p>}
+    <header className="relative overflow-hidden rounded-card border border-line bg-surface px-5 py-6 shadow-card sm:px-8 sm:py-7">
+      <div aria-hidden className="pointer-events-none absolute -bottom-24 right-40 size-40 rounded-full bg-peach/70" />
+      <div className="relative flex flex-wrap items-center justify-between gap-x-6 gap-y-4">
+        <div className="flex min-w-0 items-start gap-4">
+          {Icon && (
+            <span className="mt-1 grid size-12 shrink-0 place-items-center rounded-2xl bg-mint text-on-mint shadow-card sm:size-14">
+              <Icon size={24} aria-hidden />
+            </span>
+          )}
+          <div className="flex min-w-0 flex-col gap-1.5">
+            {mark && (
+              <span className={cn("inline-flex h-6 w-fit items-center gap-1.5 rounded-full px-2.5 text-xs font-semibold", MARK_PILL[mark.tone])}>
+                <span className={cn("size-1.5 rounded-full", MARK_DOT[mark.tone])} aria-hidden />
+                {mark.label}
+              </span>
+            )}
+            <h1 className="text-[1.75rem] leading-[1.1] font-bold tracking-[-0.03em] text-balance text-fg sm:text-[2.25rem]">{title}</h1>
+            {subtitle && <p className="max-w-2xl text-[0.9375rem] leading-relaxed text-pretty text-fg-2">{subtitle}</p>}
+          </div>
+        </div>
+        {actions && <div className="flex flex-wrap items-center gap-3 self-end">{actions}</div>}
       </div>
-      {actions && <div className="flex flex-wrap items-center gap-3">{actions}</div>}
     </header>
   );
 }

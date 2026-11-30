@@ -40,7 +40,7 @@ export default function Practice() {
   return (
     <Page>
       <PageHeader title="Practice" subtitle="Speaking, games and tests, all in one place."
-        actions={<Mascot pose="run" priority className="-mb-6 hidden w-32 sm:block" />} />
+        actions={<Mascot pose="run" priority className="-mb-12 hidden w-32 sm:block" />} />
 
       {/* Quick stats, so there's always something here even before you've picked a filter */}
       <div className="stagger grid gap-4 sm:grid-cols-3">

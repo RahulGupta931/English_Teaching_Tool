@@ -28,7 +28,7 @@ export const GROUP_TONE: Record<Group, { icon: "mint" | "coral" | "link"; blob: 
 /** What a page heading shows above its title: colour and section label, looked up from the URL. */
 export type PageMark = { tone: "mint" | "coral" | "link"; label: string };
 const OTHER_PAGES: Record<string, PageMark> = {
-  "/practice": { tone: "mint", label: "Practice" },
+  "/practice": { tone: "mint", label: "Learn" },
   "/mistakes": { tone: "coral", label: "Review" },
   "/plans": { tone: "coral", label: "Account" },
   "/admin": { tone: "link", label: "Control panel" },

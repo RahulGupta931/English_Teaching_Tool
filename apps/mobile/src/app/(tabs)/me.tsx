@@ -1,12 +1,13 @@
 import { router, useFocusEffect } from "expo-router";
 import { BookX, Briefcase, Calendar, FileText, Flame, History, Info, LifeBuoy, Mic, ReceiptText, Settings, ShieldCheck, Trash2, Zap, type LucideIcon } from "lucide-react-native";
 import { useCallback, useState } from "react";
-import { Alert, Image, Platform, Pressable, StyleSheet, Text, View } from "react-native";
+import { Alert, Image, Platform, Pressable, StyleSheet, Switch, Text, View } from "react-native";
 import { kindIcon } from "@/components/Activities";
-import { Body, Button, Card, Chip, ErrorText, GreenCard, IconTile, List, Muted, RoundButton, Row, Screen, Title } from "@/components/ui";
+import { Body, Button, Card, Chip, ErrorText, GreenCard, IconTile, List, Muted, Row, Screen, Title } from "@/components/ui";
 import { ago, KINDS } from "@/lib/activity";
 import { api, errorText, postJson } from "@/lib/api";
-import { getReminder, REMINDERS_SUPPORTED, setReminder, type ReminderTime } from "@/lib/reminders";
+import type { Prefs } from "@/lib/notifyPlan";
+import { getPrefs, REMINDERS_SUPPORTED, setAlert, setReminder, type ReminderTime } from "@/lib/reminders";
 import { useSession } from "@/lib/session";
 import { supabase } from "@/lib/supabase";
 import { C, F, themed } from "@/lib/theme";
@@ -28,7 +29,7 @@ const LEVEL: Record<string, string> = { beginner: "Beginner", intermediate: "Int
 
 export default function MeScreen() {
   const { me, refresh } = useSession();
-  const [reminder, setReminderState] = useState<ReminderTime | null>(null);
+  const [prefs, setPrefs] = useState<Prefs | null>(null);
   const [plans, setPlans] = useState<({ plans: Plan[] } & Summary) | null>(null);
   const [busy, setBusy] = useState<"activate" | null>(null);
   const [message, setMessage] = useState("");
@@ -40,20 +41,25 @@ export default function MeScreen() {
   useFocusEffect(useCallback(() => {
     refresh();
     loadPlans();
-    getReminder().then(setReminderState);
+    getPrefs().then(setPrefs);
   }, [refresh, loadPlans]));
   if (!me) return null;
   const { user } = me;
+  const learner = me;
+  const reminder = prefs?.reminder ?? null;
 
-  async function chooseReminder(time: ReminderTime | null) {
+  // Change a notification setting; the notifications are re-planned right away.
+  async function changeNotifications(change: () => Promise<boolean>) {
     setError("");
     try {
-      if (await setReminder(time)) setReminderState(time);
+      if (await change()) setPrefs(await getPrefs());
       else setError("Notifications are off for Rakkoon. Turn them on in your phone's Settings, then try again.");
     } catch (e) {
       setError(errorText(e));
     }
   }
+  const chooseReminder = (time: ReminderTime | null) => changeNotifications(() => setReminder(time, learner));
+  const toggleAlert = (kind: "streak" | "plan", on: boolean) => changeNotifications(() => setAlert(kind, on, learner));
 
   async function activateUpcoming() {
     setBusy("activate");
@@ -106,7 +112,6 @@ export default function MeScreen() {
             <Text style={s.name} numberOfLines={1}>{user.name}</Text>
             {!!(user.email || user.phone) && <Muted style={{ fontSize: 13 }} numberOfLines={1}>{user.email || user.phone}</Muted>}
           </View>
-          <RoundButton icon={Settings} label="Settings" onPress={() => router.push("/settings")} />
         </View>
         {/* Tags get their own full-width row, so they sit side by side instead of squeezing under the name. */}
         <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
@@ -189,6 +194,14 @@ export default function MeScreen() {
               })}
             </View>
           </View>
+          {prefs && (
+            <>
+              <AlertSwitch title="Streak alerts" on={prefs.streak} onChange={(v) => toggleAlert("streak", v)}
+                text={reminder ? "Your daily reminder already warns you when your streak is at risk." : "An 8 pm nudge when your streak is about to end."} />
+              <AlertSwitch title="Plan alerts" on={prefs.plan} onChange={(v) => toggleAlert("plan", v)}
+                text="3 days before your plan ends, and when it ends." />
+            </>
+          )}
         </Card>
       )}
 
@@ -198,6 +211,7 @@ export default function MeScreen() {
         <Row icon={ShieldCheck} iconBg={C.mintSoft} title="Privacy Policy" onPress={() => router.push({ pathname: "/legal", params: { page: "privacy" } })} />
         <Row icon={ReceiptText} iconBg={C.mintSoft} title="Refund Policy" onPress={() => router.push({ pathname: "/legal", params: { page: "refunds" } })} />
         <Row icon={FileText} iconBg={C.mintSoft} title="Terms & Conditions" onPress={() => router.push({ pathname: "/legal", params: { page: "terms" } })} />
+        <Row icon={Settings} iconBg={C.mintSoft} title="Settings" subtitle="Plans, language, appearance, sign out" onPress={() => router.push("/settings")} />
       </List>
 
       <Card style={{ gap: 12 }}>
@@ -211,6 +225,20 @@ export default function MeScreen() {
         </View>
       </Card>
     </Screen>
+  );
+}
+
+/** One notification on/off row in the reminder card. */
+function AlertSwitch({ title, text, on, onChange }: { title: string; text: string; on: boolean; onChange: (on: boolean) => void }) {
+  return (
+    <View style={{ flexDirection: "row", alignItems: "center", gap: 12, paddingTop: 10, borderTopWidth: 1, borderTopColor: C.line }}>
+      <View style={{ flex: 1 }}>
+        <Title style={{ fontSize: 15 }}>{title}</Title>
+        <Muted style={{ fontSize: 12 }}>{text}</Muted>
+      </View>
+      <Switch value={on} onValueChange={onChange} accessibilityLabel={title}
+        trackColor={{ true: C.mint, false: C.grey }} thumbColor={C.surface} ios_backgroundColor={C.grey} />
+    </View>
   );
 }
 

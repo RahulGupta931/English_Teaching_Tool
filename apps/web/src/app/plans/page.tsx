@@ -150,7 +150,7 @@ export default function Plans() {
   return (
     <Page>
       <PageHeader title="Choose your plan" subtitle="One-time payment. No auto-renewal."
-        actions={<Mascot pose="point" priority className="-mb-6 hidden w-28 sm:block" />} />
+        actions={<Mascot pose="point" priority className="-mb-12 hidden w-28 sm:block" />} />
 
       <Card aria-labelledby="current-heading" className="bg-linear-to-br from-hero to-hero-2 text-on-dark">
         <CardHeader>
