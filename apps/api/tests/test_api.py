@@ -9,7 +9,7 @@ import time
 import jwt
 import pytest
 
-from app import azure_speech, daily_word, db, llm, settings, word_chain
+from app import admin as admin_module, azure_speech, daily_word, db, llm, settings, word_chain
 from conftest import SUPABASE_URL, make_pdf, make_token, make_wav
 
 
@@ -313,6 +313,7 @@ def test_silence_is_rejected_and_trimmed_silence_is_free(client, login, monkeypa
 
 def admin_headers(client, monkeypatch):
     monkeypatch.setenv("ADMIN_PASSWORD", "s3cret")
+    admin_module._attempts.clear()  # the login limit is per process, shared by every test
     token = client.post("/v1/admin/login", json={"password": "s3cret"}).json()["token"]
     return {"X-Admin-Token": token}
 
@@ -655,3 +656,33 @@ def test_admin_can_edit_plans(client, monkeypatch):
     assert client.put("/v1/admin/plans/1", headers=admin, json={**body, "name": "Free", "price_inr": 0, "days": None}).status_code == 200
     assert client.put("/v1/admin/plans/2", headers=admin, json={**body, "name": "free"}).status_code == 409  # names unique, any case
     assert "price_inr 99 → 149" in client.get("/v1/admin/audit", headers=admin).json()[-1]["detail"]
+
+
+def test_support_requests(client, login, monkeypatch):
+    asha, ravi = login(), login("Ravi")
+    r = client.post("/v1/support/tickets", headers=asha, json={"category": "payment", "subject": "Paid twice", "message": "I was charged twice."})
+    assert r.status_code == 200 and r.json()["status"] == "open" and r.json()["messages"][0]["author"] == "user"
+    tid = r.json()["id"]
+    assert client.post("/v1/support/tickets", headers=asha, json={"category": "nope", "subject": "Hi", "message": "x"}).status_code == 422
+    assert client.get(f"/v1/support/tickets/{tid}", headers=ravi).status_code == 404  # someone else's request
+    assert client.post(f"/v1/support/tickets/{tid}/messages", headers=ravi, json={"message": "hi"}).status_code == 404
+    assert [t["id"] for t in client.get("/v1/support/tickets", headers=ravi).json()] == []
+
+    assert client.get("/v1/admin/support").status_code == 403
+    admin = admin_headers(client, monkeypatch)
+    listed = client.get("/v1/admin/support", headers=admin).json()
+    assert listed["counts"]["open"] == 1 and listed["tickets"][0]["user_name"] == "Asha"
+    done = client.post(f"/v1/admin/support/{tid}/messages", headers=admin, json={"message": "Refunded."}).json()
+    assert done["status"] == "answered" and done["email"] == "asha@example.com"
+    mine = client.get(f"/v1/support/tickets/{tid}", headers=asha).json()
+    assert [m["author"] for m in mine["messages"]] == ["user", "admin"]
+
+    assert client.post(f"/v1/support/tickets/{tid}/close", headers=asha).json()["status"] == "closed"
+    assert client.post(f"/v1/support/tickets/{tid}/messages", headers=asha, json={"message": "Again"}).json()["status"] == "open"
+    assert client.post(f"/v1/admin/support/{tid}/messages", headers=admin, json={"message": "Done", "close": True}).json()["status"] == "closed"
+    assert client.get("/v1/admin/support?status=closed&q=paid", headers=admin).json()["tickets"][0]["id"] == tid
+    assert "support.reply" in [e["action"] for e in client.get("/v1/admin/audit", headers=admin).json()]
+
+    for i in range(5):
+        client.post("/v1/support/tickets", headers=ravi, json={"category": "bug", "subject": f"Bug {i}", "message": "Broken thing"})
+    assert client.post("/v1/support/tickets", headers=ravi, json={"category": "bug", "subject": "One more", "message": "Broken"}).status_code == 429

@@ -52,7 +52,7 @@ export default function Home() {
         <RoundButton icon={Settings} label="Settings" onPress={() => router.push("/settings")} />
       </View>
 
-      {config?.announcement && config.announcement !== hidden && (
+      {!!config?.announcement && config.announcement !== hidden && (
         <View style={s.notice} accessibilityRole="summary">
           <Megaphone size={18} color={C.progress} style={{ marginTop: 1 }} />
           <Text style={s.noticeText}>{config.announcement}</Text>

@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { API_URL, api, errorText, playAudio } from "@/lib/api";
+import { SupportDesk } from "@/components/admin/Support";
 import { UserPanel } from "@/components/admin/UserPanel";
 
 type Plan = {
@@ -93,7 +94,7 @@ const EMPTY_PLAN = { name: "", price_inr: "", days: "", interviews: "", daily_mi
 export default function Admin() {
   const token = useAdminToken();
   const [password, setPassword] = useState("");
-  const [tab, setTab] = useState<"users" | "plans" | "payments" | "settings" | "log" | "system">("users");
+  const [tab, setTab] = useState<"users" | "plans" | "payments" | "support" | "settings" | "log" | "system">("users");
   const [openUser, setOpenUser] = useState<number | null>(null);
   const [editing, setEditing] = useState<number | null>(null); // plan id being edited in the form
   const [payFilter, setPayFilter] = useState<"all" | "paid" | "unpaid">("all");
@@ -263,7 +264,7 @@ export default function Admin() {
       </div>
 
       <Tabs label="Admin sections" value={tab} onChange={setTab}
-        tabs={[{ value: "users", label: `Users (${users.length})` }, { value: "plans", label: `Plans (${plans.length})` }, { value: "payments", label: `Payments (${payments.length})` }, { value: "settings", label: "Settings" }, { value: "log", label: "Activity log" }, { value: "system", label: "System" }]} />
+        tabs={[{ value: "users", label: `Users (${users.length})` }, { value: "plans", label: `Plans (${plans.length})` }, { value: "payments", label: `Payments (${payments.length})` }, { value: "support", label: "Support" }, { value: "settings", label: "Settings" }, { value: "log", label: "Activity log" }, { value: "system", label: "System" }]} />
       <p role="status" aria-live="polite" className="text-sm font-medium text-fg-2 empty:hidden">{message}</p>
 
       {tab === "users" ? (
@@ -389,6 +390,8 @@ export default function Admin() {
             </form>
           </Card>
         </>
+      ) : tab === "support" ? (
+        <SupportDesk call={call} onOpenUser={setOpenUser} />
       ) : tab === "settings" ? (
         <AppSettings call={call} />
       ) : tab === "log" ? (

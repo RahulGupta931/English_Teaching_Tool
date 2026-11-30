@@ -7,7 +7,7 @@ import { motion } from "framer-motion";
 import { Flame, LogOut, Mic, Moon, Search, Settings, Sun, Zap, type LucideIcon } from "lucide-react";
 import { getMe, signOut, useToken, type User } from "@/lib/api";
 import { toggleTheme, useTheme } from "@/lib/theme";
-import { cn, Pill, Tooltip } from "@/components/ui";
+import { Avatar, cn, Pill, Tooltip } from "@/components/ui";
 import { NAV, openPalette } from "./navItems";
 
 // Short numbers so they fit beside an icon in the 56px rail: 1250 -> "1.3k".
@@ -44,9 +44,9 @@ export function Nav() {
 
       {/* Phone / tablet: sticky header with brand, XP and streak, theme */}
       <header className="sticky top-0 z-40 flex items-center gap-3 border-b border-line bg-surface/85 px-4 py-3 backdrop-blur-xl lg:hidden">
-        <Link href="/" aria-label="English Coach home" className="flex items-center gap-2.5">
+        <Link href="/" aria-label="Rakkoon home" className="flex items-center gap-2.5">
           <Brand />
-          <span className="font-semibold tracking-[-0.01em]">English Coach</span>
+          <span className="font-semibold tracking-[-0.01em]">Rakkoon</span>
         </Link>
         <div className="ml-auto flex items-center gap-2">
           {shownUser && <Stats user={shownUser} />}
@@ -74,11 +74,11 @@ function TopNav() {
   return (
     <header className="sticky top-3 z-40 px-3 pt-3 sm:px-6">
       <div className="mx-auto flex h-16 max-w-[1200px] items-center gap-4 rounded-full border border-line bg-surface/80 pr-2 pl-3 shadow-card backdrop-blur-xl sm:pl-4">
-        <Link href="/" aria-label="English Coach home" className="group flex items-center gap-2.5 font-semibold tracking-[-0.01em]">
+        <Link href="/" aria-label="Rakkoon home" className="group flex items-center gap-2.5 font-semibold tracking-[-0.01em]">
           <span className="grid size-10 place-items-center rounded-full bg-linear-to-br from-hero to-hero-2 text-mint transition duration-300 group-hover:scale-110 group-hover:-rotate-12">
             <Mic size={20} aria-hidden />
           </span>
-          <span className="hidden sm:inline">English Coach</span>
+          <span className="hidden sm:inline">Rakkoon</span>
         </Link>
         <nav aria-label="Main" className="mx-auto hidden items-center gap-1 md:flex">
           {TOP_LINKS.map((l) => (
@@ -158,13 +158,13 @@ function SideLink({ icon: I, label, href, active, onClick }: { icon: LucideIcon;
 function Sidebar({ pathname, user }: { pathname: string; user: User | null }) {
   const theme = useTheme();
   const learn = NAV.filter((n) => n.rail && n.href !== "/me");
-  const account = ["/me", "/plans", "/settings"].map((h) => NAV.find((n) => n.href === h)!);
+  const account = ["/me", "/plans", "/settings", "/support"].map((h) => NAV.find((n) => n.href === h)!);
   return (
     <aside className="sticky top-6 z-30 hidden min-h-[calc(100dvh-80px)] w-[72px] shrink-0 flex-col gap-5 rounded-rail border border-line bg-surface p-3 shadow-card lg:flex xl:w-60">
-      <Link href="/" aria-label="English Coach home" className="flex items-center justify-center gap-2.5 xl:justify-start xl:px-1">
+      <Link href="/" aria-label="Rakkoon home" className="flex items-center justify-center gap-2.5 xl:justify-start xl:px-1">
         <Brand />
         <span className="hidden flex-col leading-tight xl:flex">
-          <span className="text-sm font-semibold tracking-[-0.01em]">English Coach</span>
+          <span className="text-sm font-semibold tracking-[-0.01em]">Rakkoon</span>
           <span className="text-xs text-fg-3">Speak with confidence</span>
         </span>
       </Link>
@@ -204,7 +204,7 @@ function Sidebar({ pathname, user }: { pathname: string; user: User | null }) {
           </div>
           <div className="flex flex-col items-center gap-1 xl:flex-row xl:gap-2">
             <Link href="/me" className="flex min-w-0 items-center gap-2.5 rounded-xl xl:flex-1 xl:p-1.5 xl:hover:bg-hover" aria-label={`${user.name}, your profile`}>
-              <span className="grid size-8 shrink-0 place-items-center rounded-full bg-mint text-xs font-bold text-on-mint">{user.name[0]?.toUpperCase()}</span>
+              <Avatar name={user.name} src={user.avatar_url ?? undefined} size={32} />
               <span className="hidden min-w-0 flex-col leading-tight xl:flex">
                 <span className="truncate text-sm font-semibold">{user.name}</span>
                 <span className="truncate text-xs text-fg-3">{user.plan.name} plan</span>

@@ -46,12 +46,12 @@ SPEC: dict[str, tuple[str | None, str, object, str]] = {
     "twister_pass_mark": (None, "80", range(50, 101), "Accuracy % needed to unlock the next tongue twister level."),
     # Messages to learners
     "maintenance_mode": (None, "off", {"off", "on"}, "on: both apps show the message below and learners can't practise. Admin keeps working."),
-    "maintenance_message": (None, "We're making English Coach better. Back soon!", _TEXT, "Shown while maintenance mode is on."),
+    "maintenance_message": (None, "We're making Rakkoon better. Back soon!", _TEXT, "Shown while maintenance mode is on."),
     "announcement": (None, "", _TEXT, "A short message at the top of web and mobile. Empty = no banner."),
     # Mobile app updates (compared with "version" in apps/mobile/app.json)
     "min_app_version": (None, "", _VERSION, "Older mobile apps must update before they can be used, e.g. 1.2.0. Empty = never forced."),
     "latest_app_version": (None, "", _VERSION, "Older mobile apps are offered an update they can skip, e.g. 1.3.0. Empty = no prompt."),
-    "app_update_url": (None, "https://play.google.com/store/apps/details?id=com.englishsikho.coach", _URL,
+    "app_update_url": (None, "https://play.google.com/store/apps/details?id=com.rakkoon.app", _URL,
                        "Where the Update button opens (Play Store page or a direct APK link)."),
 }
 

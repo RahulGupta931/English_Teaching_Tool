@@ -91,7 +91,7 @@ export default function Plans() {
         amount: order.amount,
         currency: order.currency,
         order_id: order.order_id,
-        name: "English Coach",
+        name: "Rakkoon",
         description: order.plan_name,
         prefill: order.prefill,
         theme: { color: "#1f5a44" }, // app green

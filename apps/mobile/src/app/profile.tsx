@@ -52,6 +52,8 @@ export default function Profile() {
       const meta = data.user?.user_metadata ?? {};
       const fromGoogle = meta.full_name ?? meta.name;
       if (typeof fromGoogle === "string") setName((n) => n || fromGoogle);
+      const known = data.user?.phone || meta.phone; // Google never shares it; set only for phone sign-ins
+      if (typeof known === "string" && known) setPhone((p) => p || known);
       setEmail(data.user?.email ?? "");
     });
   }, []);

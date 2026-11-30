@@ -1,11 +1,11 @@
 {
   "expo": {
-    "name": "English Coach",
+    "name": "Rakkoon",
     "slug": "mobile",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "englishcoach",
+    "scheme": "rakkoon",
     "userInterfaceStyle": "light",
     "ios": {
       "icon": "./assets/expo.icon"
@@ -17,7 +17,7 @@
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
-      "package": "com.englishsikho.coach",
+      "package": "com.rakkoon.app",
       "versionCode": 1,
       "predictiveBackGestureEnabled": false,
       "permissions": [
@@ -44,7 +44,7 @@
       [
         "expo-audio",
         {
-          "microphonePermission": "English Coach listens to your answers so it can score your speaking. Recordings are deleted after scoring."
+          "microphonePermission": "Rakkoon listens to your answers so it can score your speaking. Recordings are deleted after scoring."
         }
       ],
       "expo-asset",

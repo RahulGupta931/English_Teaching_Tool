@@ -3,7 +3,7 @@ import * as WebBrowser from "expo-web-browser";
 import { supabase } from "./supabase";
 
 /** Google sign-in in the system browser; Supabase sends the browser back to this app's deep link with a ?code=.
- *  The deep link (e.g. englishcoach://auth-callback) must be in Supabase > Authentication > URL Configuration > Redirect URLs. */
+ *  The deep link (e.g. rakkoon://auth-callback) must be in Supabase > Authentication > URL Configuration > Redirect URLs. */
 export async function signInWithGoogle() {
   if (!supabase) return;
   const redirectTo = Linking.createURL("auth-callback");

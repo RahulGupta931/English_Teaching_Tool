@@ -20,7 +20,7 @@ export function Checkout({ order, onPaid, onFailed, onClose }: {
 }) {
   const options = {
     key: order.key_id, amount: order.amount, currency: order.currency, order_id: order.order_id,
-    name: "English Coach", description: order.plan_name, prefill: order.prefill, theme: { color: C.green },
+    name: "Rakkoon", description: order.plan_name, prefill: order.prefill, theme: { color: C.green },
   };
   const html = `<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"></head>
 <body style="background:${C.bg}"><script src="https://checkout.razorpay.com/v1/checkout.js"></script><script>

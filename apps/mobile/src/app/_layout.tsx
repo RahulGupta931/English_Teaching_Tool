@@ -5,7 +5,7 @@ import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import { Download, Wrench } from "lucide-react-native";
 import { useEffect, useState } from "react";
-import { Alert, Linking, View } from "react-native";
+import { ActivityIndicator, Alert, Image, Linking, View } from "react-native";
 import { Body, Button, H1, Loading, Screen } from "@/components/ui";
 import { APP_VERSION, isOlder, useAppConfig } from "@/lib/appConfig";
 import { SessionProvider, useSession } from "@/lib/session";
@@ -33,7 +33,8 @@ function Gate({ fonts, theme }: { fonts: boolean; theme: string }) {
   const { session, me, needsProfile, error, refresh } = useSession();
   const [config, reloadConfig] = useAppConfig();
   const signedIn = !!session;
-  const loaded = fonts && session !== undefined && (!signedIn || !!me || needsProfile || !!error);
+  // The native splash only waits for local reads; the network wait for the profile gets a visible spinner below.
+  const loaded = fonts && session !== undefined;
   useEffect(() => {
     if (loaded) SplashScreen.hideAsync();
   }, [loaded]);
@@ -42,7 +43,7 @@ function Gate({ fonts, theme }: { fonts: boolean; theme: string }) {
   useEffect(() => {
     // shortcut: asks once per app launch; remember "Later" in AsyncStorage if learners find it nagging.
     if (mayUpdate && config)
-      Alert.alert("Update available", "A new version of English Coach is ready.", [
+      Alert.alert("Update available", "A new version of Rakkoon is ready.", [
         { text: "Later", style: "cancel" },
         { text: "Update", onPress: () => void Linking.openURL(config.update_url) },
       ]);
@@ -56,7 +57,7 @@ function Gate({ fonts, theme }: { fonts: boolean; theme: string }) {
         </View>
         <H1 style={{ fontSize: 26 }}>Update needed</H1>
         <Body style={{ textAlign: "center", color: C.muted }}>
-          This version ({APP_VERSION}) is no longer supported. Please update English Coach to keep practising.
+          This version ({APP_VERSION}) is no longer supported. Please update Rakkoon to keep practising.
         </Body>
         <Button title="Update" small onPress={() => void Linking.openURL(config.update_url)} />
       </Screen>
@@ -74,7 +75,7 @@ function Gate({ fonts, theme }: { fonts: boolean; theme: string }) {
       </Screen>
     );
   }
-  if (signedIn && !me && !needsProfile) return <Loading error={error} onRetry={refresh} />;
+  if (signedIn && !me && !needsProfile) return error ? <Loading error={error} onRetry={refresh} /> : <Starting />;
 
   return (
     // key: a theme switch redraws every screen with the new palette (navigation state is kept by the container).
@@ -99,8 +100,28 @@ function Gate({ fonts, theme }: { fonts: boolean; theme: string }) {
         <Stack.Screen name="placement" />
         <Stack.Screen name="mistakes" />
         <Stack.Screen name="settings" />
+        <Stack.Screen name="support" />
       </Stack.Protected>
       <Stack.Screen name="auth-callback" />
     </Stack>
+  );
+}
+
+/** Looks like the native splash, plus a spinner, so a slow profile load never looks frozen. */
+function Starting() {
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    const t = setTimeout(() => setSlow(true), 6000);
+    return () => clearTimeout(t);
+  }, []);
+  return (
+    <View style={{ flex: 1, backgroundColor: "#14432F", alignItems: "center", justifyContent: "center", gap: 28 }}>
+      <StatusBar style="light" />
+      <Image source={require("../../assets/images/splash-icon.png")} style={{ width: 76, height: 71 }} resizeMode="contain" />
+      <ActivityIndicator size="small" color="#FFFFFF" />
+      <Body style={{ color: "#FFFFFF", opacity: slow ? 0.8 : 0, textAlign: "center", paddingHorizontal: 32 }}>
+        Still loading — this can take a few seconds on a slow connection.
+      </Body>
+    </View>
   );
 }

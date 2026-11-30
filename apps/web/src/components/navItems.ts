@@ -1,4 +1,4 @@
-import { AudioLines, BookX, BriefcaseBusiness, Dumbbell, GraduationCap, House, LayoutGrid, Link2, ListChecks, MessagesSquare, Settings, Sparkles, Target, Timer, User, type LucideIcon } from "lucide-react";
+import { AudioLines, BookX, BriefcaseBusiness, Dumbbell, GraduationCap, House, LayoutGrid, LifeBuoy, Link2, ListChecks, MessagesSquare, Settings, Sparkles, Target, Timer, User, type LucideIcon } from "lucide-react";
 
 export type NavItem = { href: string; label: string; hint: string; icon: LucideIcon; rail: boolean; bar: boolean };
 
@@ -20,6 +20,7 @@ export const NAV: NavItem[] = [
   { href: "/plans", label: "Plans", hint: "Upgrade and speaking time", icon: Sparkles, rail: false, bar: false },
   { href: "/me", label: "Me", hint: "Profile, plan and settings", icon: User, rail: true, bar: true },
   { href: "/settings", label: "Settings", hint: "Mistakes, upgrade, language, appearance, sign out", icon: Settings, rail: false, bar: false },
+  { href: "/support", label: "Help & support", hint: "Report a problem or ask the team", icon: LifeBuoy, rail: false, bar: false },
 ];
 
 export const OPEN_PALETTE = "open-palette";

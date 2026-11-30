@@ -15,7 +15,7 @@ export function Checkout({ order, onPaid, onFailed, onClose }: {
       const Razorpay = (window as unknown as { Razorpay: RazorpayCtor }).Razorpay;
       const rzp = new Razorpay({
         key: order.key_id, amount: order.amount, currency: order.currency, order_id: order.order_id,
-        name: "English Coach", description: order.plan_name, prefill: order.prefill, theme: { color: C.green },
+        name: "Rakkoon", description: order.plan_name, prefill: order.prefill, theme: { color: C.green },
         handler: onPaid,
         modal: { ondismiss: onClose },
       });

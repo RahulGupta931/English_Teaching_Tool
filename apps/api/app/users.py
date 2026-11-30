@@ -12,7 +12,7 @@ from pydantic import BaseModel
 import httpx
 
 from app import db, llm
-from app.auth import auth_claims, current_user, supabase_url
+from app.auth import auth_claims, avatar_of, current_user, supabase_url
 
 router = APIRouter(prefix="/v1")
 
@@ -52,6 +52,7 @@ def public(user: dict) -> dict:
         "name": user["name"],
         "email": user["email"],
         "phone": user["phone"],
+        "avatar_url": user.get("avatar_url"),
         "level": user["level"],
         "xp": user["xp"],
         "streak": user["streak"] if active else 0,
@@ -91,10 +92,10 @@ async def create_profile(body: Profile, claims: dict = Depends(auth_claims)):
             raise HTTPException(409, "This mobile number is already registered with another account.")
         try:
             user_id = con.execute(
-                "insert into users (auth_id, email, phone, name, birth_year, parental_consent, explain_lang) "
-                "values (?, ?, ?, ?, ?, ?, ?) returning id",
+                "insert into users (auth_id, email, phone, name, birth_year, parental_consent, explain_lang, avatar_url) "
+                "values (?, ?, ?, ?, ?, ?, ?, ?) returning id",
                 (claims["sub"], claims.get("email"), phone, name, body.birth_year, int(body.parental_consent),
-                 body.explain_lang),
+                 body.explain_lang, avatar_of(claims)),
             ).fetchone()["id"]
         except psycopg.IntegrityError:  # the same check, lost to a simultaneous sign-up
             raise HTTPException(409, "This mobile number is already registered with another account.")

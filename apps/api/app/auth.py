@@ -63,10 +63,21 @@ def auth_claims(authorization: str = Header("")) -> dict:
         raise HTTPException(401, "Your sign-in has expired. Please sign in again.")
 
 
+def avatar_of(claims: dict) -> str | None:
+    """The Google profile photo from the sign-in token; https only, since it is shown as an image."""
+    meta = claims.get("user_metadata") or {}
+    url = meta.get("avatar_url") or meta.get("picture")
+    return url if isinstance(url, str) and url.startswith("https://") and len(url) <= 1000 else None
+
+
 def current_user(claims: dict = Depends(auth_claims)) -> dict:
     with db.connect() as con:
         row = con.execute("select * from users where auth_id = ?", (claims["sub"],)).fetchone()
         user = db.load_plan(con, dict(row)) if row else None
+        avatar = avatar_of(claims)
+        if user and avatar and avatar != user.get("avatar_url"):  # Google photo changed since last time
+            con.execute("update users set avatar_url = ? where id = ?", (avatar, user["id"]))
+            user["avatar_url"] = avatar
     if not user:
         # 428: signed in with Supabase but hasn't filled in name, phone and birth year yet.
         raise HTTPException(428, "Please complete your profile.")

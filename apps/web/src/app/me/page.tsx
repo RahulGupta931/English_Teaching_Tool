@@ -71,7 +71,7 @@ export default function MePage() {
       {/* Profile header */}
       <Card>
         <CardContent className="flex flex-wrap items-center gap-4 sm:gap-5">
-          <Avatar name={user.name} size={72} />
+          <Avatar name={user.name} src={user.avatar_url ?? undefined} size={72} />
           <div className="flex min-w-0 flex-1 flex-col gap-1.5">
             <h1 className="truncate text-[1.75rem] font-semibold tracking-[-0.02em] sm:text-[2.25rem]">{user.name}</h1>
             <div className="flex flex-wrap items-center gap-2 text-sm text-fg-2">

@@ -432,7 +432,7 @@ function Footer() {
     <footer className="mx-auto flex w-full max-w-[1200px] flex-wrap items-center justify-between gap-4 px-4 pt-6 pb-10 text-xs text-fg-2 sm:px-6 lg:px-8">
       <span className="flex items-center gap-2 font-semibold text-fg">
         <span className="grid size-8 place-items-center rounded-full bg-linear-to-br from-hero to-hero-2 text-mint"><Mic size={16} aria-hidden /></span>
-        English Coach
+        Rakkoon
       </span>
       <nav aria-label="Footer" className="flex gap-5">
         <a href="#features" className="hover:text-fg">Features</a>
@@ -440,7 +440,7 @@ function Footer() {
         <a href="#how" className="hover:text-fg">How it works</a>
         <a href="#signin" className="hover:text-fg">Sign in</a>
       </nav>
-      <span>© English Coach</span>
+      <span>© Rakkoon</span>
     </footer>
   );
 }

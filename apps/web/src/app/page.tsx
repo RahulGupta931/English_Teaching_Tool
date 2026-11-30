@@ -15,6 +15,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Card as UiCard, CardContent, CardDescription, CardHeader, CardTitle as UiCardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
+import { LoadingScreen } from "@/components/LoadingScreen";
 import { ApiError, errorText, getMe, usePasswordRecovery, useToken, type Mistake, type User } from "@/lib/api";
 
 type Me = {
@@ -41,7 +42,7 @@ const localDay = (utc: string) => when(utc).toDateString();
 export default function Home() {
   const token = useToken();
   const recovering = usePasswordRecovery();
-  if (token === undefined) return <Page />;
+  if (token === undefined) return <LoadingScreen />;
   if (token && recovering) return <NewPassword />;
   return token ? <Dashboard /> : <Landing />;
 }

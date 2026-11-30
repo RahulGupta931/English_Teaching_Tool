@@ -62,6 +62,7 @@ export type User = {
   streak: number;
   email: string | null;
   phone: string | null;
+  avatar_url: string | null;
   explain_lang: "english" | "hinglish";
   plan: { name: string; expires: string | null; azure_voice: boolean; interviews_left: number | null; upcoming: string | null };
   is_minor: boolean;

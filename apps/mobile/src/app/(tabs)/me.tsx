@@ -1,9 +1,9 @@
 import { router, useFocusEffect } from "expo-router";
-import { BookX, Briefcase, Calendar, Flame, History, Mic, Settings, Trash2, Zap, type LucideIcon } from "lucide-react-native";
+import { BookX, Briefcase, Calendar, Flame, History, LifeBuoy, Mic, Settings, Trash2, Zap, type LucideIcon } from "lucide-react-native";
 import { useCallback, useState } from "react";
-import { Alert, Platform, Pressable, StyleSheet, Text, View } from "react-native";
+import { Alert, Image, Platform, Pressable, StyleSheet, Text, View } from "react-native";
 import { kindIcon } from "@/components/Activities";
-import { Body, Button, Card, Chip, ErrorText, GreenCard, IconTile, Muted, RoundButton, Screen, Title } from "@/components/ui";
+import { Body, Button, Card, Chip, ErrorText, GreenCard, IconTile, List, Muted, RoundButton, Row, Screen, Title } from "@/components/ui";
 import { ago, KINDS } from "@/lib/activity";
 import { api, errorText, postJson } from "@/lib/api";
 import { getReminder, REMINDERS_SUPPORTED, setReminder, type ReminderTime } from "@/lib/reminders";
@@ -49,7 +49,7 @@ export default function MeScreen() {
     setError("");
     try {
       if (await setReminder(time)) setReminderState(time);
-      else setError("Notifications are off for English Coach. Turn them on in your phone's Settings, then try again.");
+      else setError("Notifications are off for Rakkoon. Turn them on in your phone's Settings, then try again.");
     } catch (e) {
       setError(errorText(e));
     }
@@ -99,7 +99,9 @@ export default function MeScreen() {
       {/* Profile header, as on web */}
       <Card style={{ gap: 14, marginTop: 8 }}>
         <View style={{ flexDirection: "row", alignItems: "center", gap: 14 }}>
-          <View style={s.avatar}><Text style={s.avatarText}>{user.name[0]?.toUpperCase()}</Text></View>
+          {user.avatar_url
+            ? <Image source={{ uri: user.avatar_url }} style={s.avatar} accessibilityLabel={user.name} />
+            : <View style={s.avatar}><Text style={s.avatarText}>{user.name[0]?.toUpperCase()}</Text></View>}
           <View style={{ flex: 1, gap: 2 }}>
             <Text style={s.name} numberOfLines={1}>{user.name}</Text>
             {(user.email ?? user.phone) && <Muted style={{ fontSize: 13 }} numberOfLines={1}>{user.email ?? user.phone}</Muted>}
@@ -189,6 +191,10 @@ export default function MeScreen() {
           </View>
         </Card>
       )}
+
+      <List>
+        <Row first icon={LifeBuoy} iconBg={C.mintSoft} title="Help & support" subtitle="Report a problem or ask our team" onPress={() => router.push("/support")} />
+      </List>
 
       <Card style={{ gap: 12 }}>
         <Text style={s.cardTitle}>Account</Text>

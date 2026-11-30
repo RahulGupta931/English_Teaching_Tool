@@ -7,7 +7,7 @@
 import Link from "next/link";
 import { buttonVariants } from "@/components/ui/button";
 import { motion } from "framer-motion";
-import { useId, type ComponentProps, type ReactNode } from "react";
+import { useId, useState, type ComponentProps, type ReactNode } from "react";
 import type { LucideIcon } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { pageMark } from "@/lib/activities";
@@ -246,11 +246,14 @@ export function Tabs<T extends string>({ value, tabs, onChange, label }: { value
 
 export function Avatar({ name, src, size = 40, online, ringClass = "ring-surface" }: { name: string; src?: string; size?: number; online?: boolean; ringClass?: string }) {
   const initials = name.split(/\s+/).map((w) => w[0]).slice(0, 2).join("").toUpperCase();
+  const [failed, setFailed] = useState(false);
   return (
     <span className="relative inline-flex shrink-0" style={{ width: size, height: size }}>
-      {src ? (
+      {src && !failed ? (
+        // no-referrer: Google profile photos refuse requests that carry another site's Referer.
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={src} alt={name} width={size} height={size} className="size-full rounded-full object-cover" />
+        <img src={src} alt={name} width={size} height={size} referrerPolicy="no-referrer" onError={() => setFailed(true)}
+          className="size-full rounded-full object-cover" />
       ) : (
         <span role="img" aria-label={name} className="grid size-full place-items-center rounded-full bg-mint font-semibold text-on-mint" style={{ fontSize: size * 0.38 }}>{initials}</span>
       )}

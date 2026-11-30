@@ -1,4 +1,4 @@
-# English Coach: mobile app
+# Rakkoon: mobile app
 
 React Native (Expo SDK 58, Expo Router) client for the same FastAPI backend and Supabase sign-in as `apps/web`. Screens follow the Figma design.
 
@@ -8,7 +8,7 @@ React Native (Expo SDK 58, Expo Router) client for the same FastAPI backend and 
 2. Copy `.env.example` to `.env` and fill in the same Supabase URL and public key as the web app. Set `EXPO_PUBLIC_API_URL`:
    - phone on the same Wi-Fi: `http://<your-PC-LAN-IP>:8000`, and start the API with `--host 0.0.0.0`
    - Android emulator: `http://10.0.2.2:8000`
-3. Google sign-in: in Supabase > Authentication > URL Configuration, add `englishcoach://auth-callback` to Redirect URLs. In Expo Go the link is `exp://<ip>:8081/--/auth-callback` instead; add that too while developing.
+3. Google sign-in: in Supabase > Authentication > URL Configuration, add `rakkoon://auth-callback` to Redirect URLs. In Expo Go the link is `exp://<ip>:8081/--/auth-callback` instead; add that too while developing.
 4. `npx expo start`, then open the app in Expo Go or a development build.
 
 ## How it talks to the API

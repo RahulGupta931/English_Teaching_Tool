@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { BookX, Globe, GraduationCap, LogOut, Sparkles, type LucideIcon } from "lucide-react";
+import { BookX, Globe, GraduationCap, LifeBuoy, LogOut, Sparkles, type LucideIcon } from "lucide-react";
 import { MistakeList } from "@/components/Results";
 import { ButtonLink, IconTile, Page, PageHeader, Segmented, Skeleton } from "@/components/ui";
 import { Button } from "@/components/ui/button";
@@ -92,6 +92,13 @@ export default function SettingsPage() {
             <CardHeader><CardTitle id="plan-heading">Plan</CardTitle></CardHeader>
             <CardContent>
               <ButtonLink href="/plans" variant="coral" icon={Sparkles} className="self-start">Upgrade your practice</ButtonLink>
+            </CardContent>
+          </Card>
+
+          <Card aria-labelledby="support-heading">
+            <CardHeader><CardTitle id="support-heading">Help & support</CardTitle></CardHeader>
+            <CardContent>
+              <ButtonLink href="/support" variant="ghost" icon={LifeBuoy} className="self-start">Contact support</ButtonLink>
             </CardContent>
           </Card>
 

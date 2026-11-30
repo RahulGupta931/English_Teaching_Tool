@@ -52,7 +52,7 @@ Every page sits inside one Shell. What the Shell shows depends on whether you ar
 
 | Element | What it does / calls |
 | --- | --- |
-| Mic logo + "English Coach" | Link to `/` (landing page) |
+| Mic logo + "Rakkoon" | Link to `/` (landing page) |
 | Features, Feedback, Games, How it works | Scroll links to `/#features`, `/#feedback`, `/#games`, `/#how` on the landing page |
 | Day / Night button | `toggleTheme()` (saved in the browser) |
 | Sign in, Get started | Scroll to the sign-in card at `/#signin` |
