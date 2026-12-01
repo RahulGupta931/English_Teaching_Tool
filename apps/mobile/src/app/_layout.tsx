@@ -87,14 +87,16 @@ function Gate({ fonts, theme }: { fonts: boolean; theme: string }) {
   return (
     // key: a theme switch redraws every screen with the new palette (navigation state is kept by the container).
     <Stack key={theme} screenOptions={{ headerShown: false, contentStyle: { backgroundColor: C.bg } }}>
-      <Stack.Protected guard={!signedIn}>
+      {/* Explicit redirects for a blocked screen: otherwise the router picks the first allowed screen by name, which
+          sent signed-out learners to the always-open About page (legal) instead of Welcome. */}
+      <Stack.Protected guard={!signedIn} redirectTo={needsProfile ? "/profile" : "/"}>
         <Stack.Screen name="welcome" />
         <Stack.Screen name="sign-in" />
       </Stack.Protected>
-      <Stack.Protected guard={signedIn && needsProfile}>
+      <Stack.Protected guard={signedIn && needsProfile} redirectTo={signedIn ? "/" : "/welcome"}>
         <Stack.Screen name="profile" />
       </Stack.Protected>
-      <Stack.Protected guard={signedIn && !!me}>
+      <Stack.Protected guard={signedIn && !!me} redirectTo={signedIn ? "/profile" : "/welcome"}>
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="roleplay" />
         <Stack.Screen name="interview" />
@@ -107,6 +109,7 @@ function Gate({ fonts, theme }: { fonts: boolean; theme: string }) {
         <Stack.Screen name="placement" />
         <Stack.Screen name="mistakes" />
         <Stack.Screen name="settings" />
+        <Stack.Screen name="plans" />
         <Stack.Screen name="support" />
       </Stack.Protected>
       <Stack.Screen name="auth-callback" />

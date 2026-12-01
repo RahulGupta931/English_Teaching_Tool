@@ -11,6 +11,7 @@ import os
 import secrets
 import time
 from collections import deque
+from datetime import date
 
 import psycopg
 from fastapi import APIRouter, Depends, Header, HTTPException, Response
@@ -55,6 +56,8 @@ class NewPlan(BaseModel):
     interviews: int | None = Field(default=None, ge=0, le=1000)  # None = unlimited
     daily_minutes: int = Field(ge=1, le=240)
     azure_voice: bool = True
+    mrp_inr: int | None = Field(default=None, ge=1, le=100_000)  # real price before discount; None = no discount
+    sale_ends: date | None = None  # last day of the discount price; None = no end
 
 
 class Listed(BaseModel):
@@ -125,13 +128,22 @@ def plans():
             "from plans p order by p.listed desc, p.id")]
 
 
+def _check_mrp(body) -> None:
+    if body.mrp_inr is not None and body.mrp_inr <= body.price_inr:
+        raise HTTPException(422, "The real price must be higher than the selling price (leave it empty for no discount).")
+    if body.sale_ends and not body.mrp_inr:
+        raise HTTPException(422, "A sale end date needs a real price to go back to.")
+
+
 @router.post("/plans", dependencies=[Depends(require_admin)])
 def create_plan(body: NewPlan):
+    _check_mrp(body)
     try:
         with db.connect() as con:
             plan_id = con.execute(
-                "insert into plans (name, price_inr, days, interviews, daily_minutes, azure_voice) values (?, ?, ?, ?, ?, ?) returning id",
-                (" ".join(body.name.split()), body.price_inr, body.days, body.interviews, body.daily_minutes,
+                "insert into plans (name, price_inr, mrp_inr, sale_ends, days, interviews, daily_minutes, azure_voice) "
+                "values (?, ?, ?, ?, ?, ?, ?, ?) returning id",
+                (" ".join(body.name.split()), body.price_inr, body.mrp_inr, body.sale_ends and body.sale_ends.isoformat(), body.days, body.interviews, body.daily_minutes,
                  int(body.azure_voice))).fetchone()["id"]
             audit(con, "plan.create", f"Created plan {body.name} (₹{body.price_inr}, {body.days} days)")
     except psycopg.IntegrityError:
@@ -155,7 +167,7 @@ def payments():
     with db.connect() as con:
         return [dict(r) for r in con.execute(
             "select p.id, p.created_at, p.paid_at, p.status, p.outcome, p.amount_paise, p.razorpay_order_id, "
-            "p.razorpay_payment_id, pl.name as plan_name, u.name as user_name, u.email, u.phone "
+            "p.razorpay_payment_id, p.coupon, pl.name as plan_name, u.name as user_name, u.email, u.phone "
             "from payments p join plans pl on pl.id = p.plan_id left join users u on u.id = p.user_id "
             "order by p.id desc limit 500")]
 
@@ -293,6 +305,8 @@ class PlanEdit(BaseModel):
     interviews: int | None = Field(default=None, ge=0, le=1000)
     daily_minutes: int = Field(ge=1, le=240)
     azure_voice: bool = True
+    mrp_inr: int | None = Field(default=None, ge=1, le=100_000)  # real price before discount; None = no discount
+    sale_ends: date | None = None  # last day of the discount price; None = no end
 
 
 @router.put("/plans/{plan_id}", dependencies=[Depends(require_admin)])
@@ -303,18 +317,67 @@ def edit_plan(plan_id: int, body: PlanEdit):
         raise HTTPException(422, "Free must cost ₹0 and never expire.")
     if not free and body.days is None:
         raise HTTPException(422, "Paid plans need a length in days.")
+    _check_mrp(body)
     try:
         with db.connect() as con:
             old = con.execute("select * from plans where id = ?", (plan_id,)).fetchone()
             if not old:
                 raise HTTPException(404, "Plan not found.")
-            new = {"name": " ".join(body.name.split()), "price_inr": body.price_inr, "days": body.days, "interviews": body.interviews,
+            new = {"name": " ".join(body.name.split()), "price_inr": body.price_inr, "mrp_inr": body.mrp_inr,
+                   "sale_ends": body.sale_ends and body.sale_ends.isoformat(), "days": body.days, "interviews": body.interviews,
                    "daily_minutes": body.daily_minutes, "azure_voice": int(body.azure_voice)}
             con.execute(f"update plans set {', '.join(f'{k} = ?' for k in new)} where id = ?", (*new.values(), plan_id))
             diff = [f"{k} {old[k]} → {v}" for k, v in new.items() if old[k] != v]
             audit(con, "plan.edit", f"{old['name']}: " + (", ".join(diff) or "no change"))
     except psycopg.IntegrityError:
         raise HTTPException(409, "A plan with that name already exists.")
+    return {"ok": True}
+
+
+# ---------- Coupons ----------
+
+class NewCoupon(BaseModel):
+    code: str = Field(pattern="^[A-Za-z0-9_-]{3,20}$")
+    percent_off: int = Field(ge=1, le=90)  # Razorpay can't take a free order; give free plans from the user panel
+    plan_id: int | None = None  # None = any plan
+    max_uses: int | None = Field(default=None, ge=1, le=1_000_000)
+    expires: date | None = None
+
+
+class Active(BaseModel):
+    active: bool
+
+
+@router.get("/coupons", dependencies=[Depends(require_admin)])
+def coupons():
+    with db.connect() as con:
+        return [dict(r) for r in con.execute(
+            "select c.*, p.name as plan_name from coupons c left join plans p on p.id = c.plan_id order by c.active desc, c.id desc")]
+
+
+@router.post("/coupons", dependencies=[Depends(require_admin)])
+def create_coupon(body: NewCoupon):
+    code = body.code.upper()
+    try:
+        with db.connect() as con:
+            if body.plan_id and not con.execute("select 1 from plans where id = ?", (body.plan_id,)).fetchone():
+                raise HTTPException(404, "Plan not found.")
+            coupon_id = con.execute(
+                "insert into coupons (code, percent_off, plan_id, max_uses, expires) values (?, ?, ?, ?, ?) returning id",
+                (code, body.percent_off, body.plan_id, body.max_uses, body.expires and body.expires.isoformat())).fetchone()["id"]
+            audit(con, "coupon.create", f"{code}: {body.percent_off}% off")
+    except psycopg.IntegrityError:
+        raise HTTPException(409, "A coupon with that code already exists.")
+    return {"id": coupon_id}
+
+
+@router.post("/coupons/{coupon_id}/active", dependencies=[Depends(require_admin)])
+def set_coupon_active(coupon_id: int, body: Active):
+    with db.connect() as con:
+        row = con.execute("update coupons set active = ? where id = ? returning code", (int(body.active), coupon_id)).fetchone()
+        if not row:
+            raise HTTPException(404, "Coupon not found.")
+        audit(con, "coupon.active", f"{row['code']} {'turned on' if body.active else 'turned off'}")
     return {"ok": True}
 
 

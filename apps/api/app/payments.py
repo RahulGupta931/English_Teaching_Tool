@@ -15,7 +15,7 @@ from datetime import date, timedelta
 
 import httpx
 from fastapi import APIRouter, Depends, Header, HTTPException, Request
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from app import db
 from app.auth import current_user
@@ -28,6 +28,7 @@ RAZORPAY_API = "https://api.razorpay.com/v1"
 
 class NewOrder(BaseModel):
     plan_id: int
+    coupon: str = Field(default="", max_length=40)
 
 
 class CheckoutResult(BaseModel):
@@ -61,6 +62,27 @@ async def create_order(amount_paise: int, receipt: str, notes: dict) -> str:
     return r.json()["id"]
 
 
+def _coupon(con, code: str) -> dict | None:
+    """The usable coupon for this code, None for no code, 404 for a wrong, used-up or expired one."""
+    if not code.strip():
+        return None
+    row = con.execute("select * from coupons where lower(code) = lower(?) and active = 1 and (expires is null or expires >= ?) "
+                      "and (max_uses is null or uses < max_uses)", (code.strip(), db.today().isoformat())).fetchone()
+    if not row:
+        raise HTTPException(404, "That coupon code isn't valid or has expired.")
+    return dict(row)
+
+
+def price_now(plan: dict, coupon: dict | None) -> tuple[int, int | None]:
+    """(rupees to pay today, crossed-out price or None). After sale_ends the plan costs its real price again."""
+    on_sale = bool(plan["mrp_inr"]) and (not plan["sale_ends"] or plan["sale_ends"] >= db.today().isoformat())
+    full = plan["mrp_inr"] or plan["price_inr"]
+    price = plan["price_inr"] if on_sale else full
+    if coupon and coupon["plan_id"] in (None, plan["id"]):
+        price = max(1, price * (100 - coupon["percent_off"]) // 100)
+    return price, full if full > price else None
+
+
 def _starts(user: dict) -> str:
     return (date.fromisoformat(user["plan_expires"]) + timedelta(days=1)).isoformat()
 
@@ -81,7 +103,9 @@ def _mark_paid(con, order_id: str, payment_id: str) -> str | None:
         "where razorpay_order_id = ? and status = 'created'", (payment_id, order_id)).rowcount
     if not claimed:
         return None
-    row = con.execute("select user_id, plan_id from payments where razorpay_order_id = ?", (order_id,)).fetchone()
+    row = con.execute("select user_id, plan_id, coupon from payments where razorpay_order_id = ?", (order_id,)).fetchone()
+    if row["coupon"]:
+        con.execute("update coupons set uses = uses + 1 where lower(code) = lower(?)", (row["coupon"],))
     user = con.execute("select * from users where id = ?", (row["user_id"],)).fetchone() if row["user_id"] else None
     if not user:
         return None  # account deleted before payment completed; refund from the Razorpay dashboard
@@ -92,13 +116,17 @@ def _mark_paid(con, order_id: str, payment_id: str) -> str | None:
 
 
 @router.get("/plans")
-def plans(user: dict = Depends(current_user)):
-    """Plans the learner can buy, each with what buying it would do now."""
+def plans(coupon: str = "", user: dict = Depends(current_user)):
+    """Plans the learner can buy at today's price (after any sale and coupon), each with what buying it would do now."""
     with db.connect() as con:
+        applied = _coupon(con, coupon)
         rows = [dict(r) for r in con.execute(
-            "select id, name, price_inr, days, interviews, daily_minutes, azure_voice from plans "
+            "select id, name, price_inr, mrp_inr, sale_ends, days, interviews, daily_minutes, azure_voice from plans "
             "where listed = 1 and id != ? and price_inr > 0 order by price_inr, id", (db.FREE_PLAN_ID,))]
     for plan in rows:
+        plan["price_inr"], plan["mrp_inr"] = price_now(plan, applied)
+        if not plan["mrp_inr"] or applied:
+            plan["sale_ends"] = None  # only promise an end date for the plan's own sale
         if db.is_upgrade(user["plan"], plan) or not user["plan_expires"]:
             plan["on_purchase"] = "activates_now"
         elif user["upcoming"]:
@@ -106,7 +134,7 @@ def plans(user: dict = Depends(current_user)):
         else:
             plan["on_purchase"] = "starts_later"
             plan["starts"] = _starts(user)
-    return {"plans": rows, **_summary(user)}
+    return {"plans": rows, "coupon": applied["code"] if applied else None, **_summary(user)}
 
 
 @router.post("/payments/order")
@@ -114,18 +142,23 @@ async def new_order(body: NewOrder, user: dict = Depends(current_user)):
     key_id, _ = _keys()
     with db.connect() as con:
         plan = con.execute("select * from plans where id = ?", (body.plan_id,)).fetchone()
+        coupon = _coupon(con, body.coupon)
     if not plan or not plan["listed"] or plan["id"] == db.FREE_PLAN_ID or plan["price_inr"] <= 0:
         raise HTTPException(409, "That plan isn't available to buy.")
     if user["upcoming"] and not db.is_upgrade(user["plan"], dict(plan)):
         raise HTTPException(409, f"You already have {user['upcoming']['name']} lined up. "
                                  "Buy another plan after it starts.")
-    amount = plan["price_inr"] * 100  # the price always comes from our database, never from the browser
+    if coupon and coupon["plan_id"] not in (None, plan["id"]):
+        raise HTTPException(409, "That coupon doesn't work on this plan.")
+    price, was = price_now(dict(plan), coupon)
+    amount = price * 100  # the price always comes from our database, never from the browser
     order_id = await create_order(amount, f"u{user['id']}-{int(time.time())}",
                                   {"user_id": str(user["id"]), "plan_id": str(plan["id"])})
     with db.connect() as con:
-        con.execute("insert into payments (user_id, plan_id, amount_paise, razorpay_order_id) values (?, ?, ?, ?)",
-                    (user["id"], plan["id"], amount, order_id))
-    return {"order_id": order_id, "key_id": key_id, "amount": amount, "currency": "INR", "plan_name": plan["name"],
+        # shortcut: max_uses is checked at order time, so checkouts open at once can each use the last slot; fine for promo codes.
+        con.execute("insert into payments (user_id, plan_id, amount_paise, razorpay_order_id, coupon) values (?, ?, ?, ?, ?)",
+                    (user["id"], plan["id"], amount, order_id, coupon["code"] if coupon else None))
+    return {"order_id": order_id, "key_id": key_id, "amount": amount, "currency": "INR", "plan_name": plan["name"] + (f" (₹{was - price} off)" if was else ""),
             "prefill": {"name": user["name"], "email": user["email"] or "", "contact": user["phone"] or ""}}
 
 

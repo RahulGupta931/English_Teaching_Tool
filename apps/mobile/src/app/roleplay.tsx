@@ -102,7 +102,7 @@ export default function RolePlay() {
           ? <GreenCard key={id} style={s.card}>{body}</GreenCard>
           : <View key={id} style={[s.card, { backgroundColor: C.peachSoft }]}>{body}</View>;
       })}
-      <ErrorText>{error || (left === 0 ? "You've used today's speaking time. Upgrade on the Me tab, or come back tomorrow." : "")}</ErrorText>
+      <ErrorText>{error || (left === 0 ? "You've used today's speaking time. Get more with a plan (Me tab, then See plans), or come back tomorrow." : "")}</ErrorText>
       <Card style={{ gap: 12 }}>
         <Text style={s.howTitle}>How it works</Text>
         {HOW.map(({ icon: I, title, text }, n) => (

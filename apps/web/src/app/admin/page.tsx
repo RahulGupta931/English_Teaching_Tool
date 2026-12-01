@@ -19,6 +19,8 @@ type Plan = {
   id: number;
   name: string;
   price_inr: number;
+  mrp_inr: number | null;
+  sale_ends: string | null;
   days: number | null;
   interviews: number | null;
   daily_minutes: number;
@@ -53,6 +55,7 @@ type Payment = {
   amount_paise: number;
   razorpay_order_id: string;
   razorpay_payment_id: string | null;
+  coupon: string | null;
   plan_name: string;
   user_name: string | null;
   email: string | null;
@@ -91,7 +94,7 @@ function useAdminToken(): string | null | undefined {
   );
 }
 
-const EMPTY_PLAN = { name: "", price_inr: "", days: "", interviews: "", daily_minutes: "15", azure_voice: true };
+const EMPTY_PLAN = { name: "", price_inr: "", mrp_inr: "", sale_ends: "", days: "", interviews: "", daily_minutes: "15", azure_voice: true };
 
 export default function Admin() {
   const token = useAdminToken();
@@ -196,6 +199,8 @@ export default function Admin() {
     const body = {
       name: form.name,
       price_inr: Number(form.price_inr),
+      mrp_inr: form.mrp_inr === "" ? null : Number(form.mrp_inr),
+      sale_ends: form.sale_ends || null,
       days: editing === 1 ? null : Number(form.days),
       interviews: form.interviews === "" ? null : Number(form.interviews),
       daily_minutes: Number(form.daily_minutes),
@@ -210,7 +215,7 @@ export default function Admin() {
 
   function startEdit(p: Plan) {
     setEditing(p.id);
-    setForm({ name: p.name, price_inr: String(p.price_inr), days: p.days ? String(p.days) : "", interviews: p.interviews === null ? "" : String(p.interviews),
+    setForm({ name: p.name, price_inr: String(p.price_inr), mrp_inr: p.mrp_inr === null ? "" : String(p.mrp_inr), sale_ends: p.sale_ends ?? "", days: p.days ? String(p.days) : "", interviews: p.interviews === null ? "" : String(p.interviews),
       daily_minutes: String(p.daily_minutes), azure_voice: !!p.azure_voice });
     document.getElementById("plan-form")?.scrollIntoView({ behavior: "smooth" });
   }
@@ -354,7 +359,7 @@ export default function Admin() {
                   {plans.map((p) => (
                     <TableRow key={p.id}>
                       <TableCell className="font-semibold">{p.name}</TableCell>
-                      <TableCell>₹{p.price_inr}</TableCell>
+                      <TableCell>₹{p.price_inr}{p.mrp_inr && <span className="ml-1.5 text-xs text-fg-2 line-through">₹{p.mrp_inr}</span>}{p.sale_ends && <span className="block text-xs text-fg-2">until {p.sale_ends}</span>}</TableCell>
                       <TableCell>{p.days ? `${p.days} days` : "Forever"}</TableCell>
                       <TableCell>{interviews(p.interviews)}</TableCell>
                       <TableCell>{p.daily_minutes} min</TableCell>
@@ -382,6 +387,12 @@ export default function Admin() {
                 <Field id="plan-price" label="Price (₹)">
                   <Input id="plan-price" type="number" min={0} value={form.price_inr} onChange={(e) => setForm({ ...form, price_inr: e.target.value })} required />
                 </Field>
+                <Field id="plan-mrp" label="Real price (₹)" hint="Shown crossed out as the discount. Empty = no discount">
+                  <Input id="plan-mrp" type="number" min={Number(form.price_inr || 0) + 1} value={form.mrp_inr} onChange={(e) => setForm({ ...form, mrp_inr: e.target.value })} disabled={editing === 1} />
+                </Field>
+                <Field id="plan-sale-ends" label="Sale ends" hint="Last day of the discount, then the real price. Empty = no end">
+                  <Input id="plan-sale-ends" type="date" value={form.sale_ends} onChange={(e) => setForm({ ...form, sale_ends: e.target.value })} disabled={!form.mrp_inr} />
+                </Field>
                 <Field id="plan-days" label="Length (days)">
                   <Input id="plan-days" type="number" min={1} value={form.days} onChange={(e) => setForm({ ...form, days: e.target.value })} required={editing !== 1}
                     disabled={editing === 1} placeholder={editing === 1 ? "Never expires" : "e.g. 90 for 3 months"} />
@@ -403,6 +414,8 @@ export default function Admin() {
               </CardContent>
             </form>
           </Card>
+
+          <Coupons call={call} plans={plans} />
         </>
       ) : tab === "support" ? (
         <SupportDesk call={call} onOpenUser={setOpenUser} />
@@ -441,7 +454,7 @@ export default function Admin() {
                       {p.email && <div className="text-xs text-fg-2">{p.email}</div>}
                     </TableCell>
                     <TableCell>{p.plan_name}</TableCell>
-                    <TableCell className="tabular-nums">₹{p.amount_paise / 100}</TableCell>
+                    <TableCell className="tabular-nums">₹{p.amount_paise / 100}{p.coupon && <span className="block text-xs text-fg-2">{p.coupon}</span>}</TableCell>
                     <TableCell>{status(p.status === "paid", "Paid", "Not paid")}</TableCell>
                     <TableCell>{p.outcome === "queued" ? "Starts after current plan" : p.outcome === "activated" ? "Started" : "–"}</TableCell>
                     <TableCell className="font-mono text-xs">{p.razorpay_payment_id ?? "–"}</TableCell>
@@ -460,6 +473,99 @@ export default function Admin() {
 }
 
 /** Every admin change, newest first. */
+type Coupon = { id: number; code: string; percent_off: number; plan_name: string | null; max_uses: number | null; uses: number; expires: string | null; active: number };
+const EMPTY_COUPON = { code: "", percent_off: "", plan_id: "", max_uses: "", expires: "" };
+
+function Coupons({ call, plans }: { call: Call; plans: Plan[] }) {
+  const [rows, setRows] = useState<Coupon[] | null>(null);
+  const [form, setForm] = useState(EMPTY_COUPON);
+  const [message, setMessage] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [version, setVersion] = useState(0);
+  useEffect(() => {
+    call<Coupon[]>("/v1/admin/coupons").then(setRows).catch((e) => setMessage(errorText(e)));
+  }, [call, version]);
+
+  async function act(action: () => Promise<unknown>, done: string) {
+    setBusy(true);
+    setMessage("");
+    try {
+      await action();
+      setMessage(done);
+      setVersion((v) => v + 1);
+    } catch (e) {
+      setMessage(errorText(e));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function create(e: React.FormEvent) {
+    e.preventDefault();
+    const body = { code: form.code, percent_off: Number(form.percent_off), plan_id: form.plan_id ? Number(form.plan_id) : null,
+      max_uses: form.max_uses ? Number(form.max_uses) : null, expires: form.expires || null };
+    act(async () => {
+      await call("/v1/admin/coupons", { method: "POST", body: JSON.stringify(body) });
+      setForm(EMPTY_COUPON);
+    }, `Coupon ${form.code.toUpperCase()} created.`);
+  }
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>Coupons</CardTitle>
+        <CardDescription>Learners type the code before buying. It takes a % off today&apos;s price (after any sale). A use counts once the payment goes through.</CardDescription>
+      </CardHeader>
+      <CardContent className="flex flex-col gap-5">
+        {message && <p role="status" className="text-sm">{message}</p>}
+        {rows && (
+          <Table>
+            <TableHeader><TableRow><TableHead>Code</TableHead><TableHead>Off</TableHead><TableHead>Plan</TableHead><TableHead>Used</TableHead><TableHead>Last day</TableHead><TableHead>Status</TableHead><TableHead><span className="sr-only">Actions</span></TableHead></TableRow></TableHeader>
+            <TableBody>
+              {rows.map((c) => (
+                <TableRow key={c.id}>
+                  <TableCell className="font-semibold">{c.code}</TableCell>
+                  <TableCell>{c.percent_off}%</TableCell>
+                  <TableCell>{c.plan_name ?? "Any"}</TableCell>
+                  <TableCell className="tabular-nums">{c.uses}{c.max_uses ? ` / ${c.max_uses}` : ""}</TableCell>
+                  <TableCell>{c.expires ?? "Never"}</TableCell>
+                  <TableCell><Badge variant={c.active ? "default" : "secondary"}>{c.active ? "On" : "Off"}</Badge></TableCell>
+                  <TableCell className="text-right">
+                    <Button variant="ghost" size="sm" disabled={busy} onClick={() => act(() => call(`/v1/admin/coupons/${c.id}/active`, { method: "POST", body: JSON.stringify({ active: !c.active }) }),
+                      `${c.code} turned ${c.active ? "off" : "on"}.`)}>{c.active ? "Turn off" : "Turn on"}</Button>
+                  </TableCell>
+                </TableRow>
+              ))}
+              {rows.length === 0 && <TableRow><TableCell colSpan={7} className="py-8 text-center text-fg-2">No coupons yet.</TableCell></TableRow>}
+            </TableBody>
+          </Table>
+        )}
+        <form onSubmit={create} className="grid max-w-xl gap-4 sm:grid-cols-2">
+          <Field id="coupon-code" label="Code" hint="3-20 letters, numbers, - or _">
+            <Input id="coupon-code" value={form.code} onChange={(e) => setForm({ ...form, code: e.target.value })} required pattern="[A-Za-z0-9_\-]{3,20}" />
+          </Field>
+          <Field id="coupon-off" label="% off" hint="1-90">
+            <Input id="coupon-off" type="number" min={1} max={90} value={form.percent_off} onChange={(e) => setForm({ ...form, percent_off: e.target.value })} required />
+          </Field>
+          <Field id="coupon-plan" label="Plan">
+            <select id="coupon-plan" value={form.plan_id} onChange={(e) => setForm({ ...form, plan_id: e.target.value })} className="h-9 rounded-input border border-input bg-surface px-2.5 text-sm">
+              <option value="">Any plan</option>
+              {plans.filter((p) => p.price_inr > 0).map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+            </select>
+          </Field>
+          <Field id="coupon-max" label="Max uses" hint="Empty = unlimited">
+            <Input id="coupon-max" type="number" min={1} value={form.max_uses} onChange={(e) => setForm({ ...form, max_uses: e.target.value })} />
+          </Field>
+          <Field id="coupon-expires" label="Last day" hint="Empty = never expires">
+            <Input id="coupon-expires" type="date" value={form.expires} onChange={(e) => setForm({ ...form, expires: e.target.value })} />
+          </Field>
+          <div className="flex items-end"><Button type="submit" disabled={busy}><Check />Create coupon</Button></div>
+        </form>
+      </CardContent>
+    </Card>
+  );
+}
+
 function AuditLog({ call }: { call: Call }) {
   const [rows, setRows] = useState<{ at: string; action: string; detail: string }[] | null>(null);
   const [message, setMessage] = useState("");

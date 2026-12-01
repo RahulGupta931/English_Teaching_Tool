@@ -1,5 +1,5 @@
 import { router, useFocusEffect } from "expo-router";
-import { BookX, Briefcase, Calendar, FileText, Flame, History, Info, LifeBuoy, Mic, ReceiptText, Settings, ShieldCheck, Trash2, Zap, type LucideIcon } from "lucide-react-native";
+import { BookX, Briefcase, Calendar, FileText, Flame, History, Info, LifeBuoy, Mic, ReceiptText, Settings, ShieldCheck, Sparkles, Trash2, Zap, type LucideIcon } from "lucide-react-native";
 import { useCallback, useState } from "react";
 import { Alert, Image, Platform, Pressable, StyleSheet, Switch, Text, View } from "react-native";
 import { kindIcon } from "@/components/Activities";
@@ -178,6 +178,7 @@ export default function MeScreen() {
             {plans.current.interviews_left === 0 && <Button title="Start it now" small tone="mint" busy={busy === "activate"} onPress={activateUpcoming} style={{ alignSelf: "flex-start" }} />}
           </View>
         )}
+        <Button title="See plans" icon={Sparkles} small tone="mint" onPress={() => router.push("/plans")} style={{ alignSelf: "flex-start" }} />
       </GreenCard>
 
       {REMINDERS_SUPPORTED && (

@@ -658,6 +658,35 @@ def test_admin_can_edit_plans(client, monkeypatch):
     assert "price_inr 99 → 149" in client.get("/v1/admin/audit", headers=admin).json()[-1]["detail"]
 
 
+def test_plan_discount(client, login, monkeypatch):
+    admin = admin_headers(client, monkeypatch)
+    body = {"name": "Interview Pack", "price_inr": 149, "days": 60, "interviews": 12, "daily_minutes": 20}
+    assert client.put("/v1/admin/plans/2", headers=admin, json={**body, "mrp_inr": 149}).status_code == 422  # not a discount
+    assert client.put("/v1/admin/plans/2", headers=admin, json={**body, "mrp_inr": 299}).status_code == 200
+    plan = next(p for p in client.get("/v1/plans", headers=login()).json()["plans"] if p["id"] == 2)
+    assert (plan["price_inr"], plan["mrp_inr"]) == (149, 299)
+    assert client.put("/v1/admin/plans/2", headers=admin, json={**body, "sale_ends": "2030-01-01"}).status_code == 422  # no mrp
+    yesterday = (db.today() - timedelta(days=1)).isoformat()
+    assert client.put("/v1/admin/plans/2", headers=admin, json={**body, "mrp_inr": 299, "sale_ends": yesterday}).status_code == 200
+    plan = next(p for p in client.get("/v1/plans", headers=login()).json()["plans"] if p["id"] == 2)
+    assert (plan["price_inr"], plan["mrp_inr"]) == (299, None)  # sale over: the real price, nothing crossed out
+
+
+def test_coupons(client, login, razorpay, monkeypatch):
+    admin, headers = admin_headers(client, monkeypatch), login()
+    coupon = {"code": "launch20", "percent_off": 20, "plan_id": 2, "max_uses": 1}
+    assert client.post("/v1/admin/coupons", headers=admin, json=coupon).status_code == 200
+    assert client.post("/v1/admin/coupons", headers=admin, json={**coupon, "code": "LAUNCH20"}).status_code == 409
+    plan = next(p for p in client.get("/v1/plans?coupon=Launch20", headers=headers).json()["plans"] if p["id"] == 2)
+    assert (plan["price_inr"], plan["mrp_inr"]) == (79, 99)  # 20% off ₹99, rounded down
+    assert client.get("/v1/plans?coupon=NOPE", headers=headers).status_code == 404
+    order = client.post("/v1/payments/order", headers=headers, json={"plan_id": 2, "coupon": "launch20"}).json()
+    assert order["amount"] == 7900
+    client.post("/v1/payments/verify", headers=headers, json=razorpay(order["order_id"]))
+    assert client.get("/v1/admin/coupons", headers=admin).json()[0]["uses"] == 1
+    assert client.get("/v1/plans?coupon=launch20", headers=headers).status_code == 404  # used up
+
+
 def test_support_requests(client, login, monkeypatch):
     asha, ravi = login(), login("Ravi")
     r = client.post("/v1/support/tickets", headers=asha, json={"category": "payment", "subject": "Paid twice", "message": "I was charged twice."})
