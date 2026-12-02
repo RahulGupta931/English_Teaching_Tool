@@ -1,6 +1,6 @@
 import Constants from "expo-constants";
 import { useCallback, useEffect, useState } from "react";
-import { API_URL } from "./api";
+import { fetchAppConfig } from "./api";
 
 export type AppConfig = {
   maintenance: boolean;
@@ -29,7 +29,7 @@ export function isOlder(version: string, target: string) {
 export function useAppConfig(): [AppConfig | null, () => void] {
   const [config, setConfig] = useState<AppConfig | null>(null);
   const load = useCallback(() => {
-    fetch(`${API_URL}/v1/app-config`).then((r) => (r.ok ? r.json() : null)).then(setConfig, () => {});
+    fetchAppConfig<AppConfig>().then(setConfig);
   }, []);
   useEffect(load, [load]);
   return [config, load];

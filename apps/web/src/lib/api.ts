@@ -5,7 +5,43 @@ import { useEffect, useSyncExternalStore } from "react";
 import { supabase } from "./supabase";
 
 // A trailing slash would make "//v1/..." paths, which Vercel redirects and browsers then block.
-export const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000").replace(/\/+$/, "");
+const BUILT_IN_API_URL = (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000").replace(/\/+$/, "");
+const API_URL_KEY = "apiUrl";
+const savedApiUrl = () => {
+  try {
+    return localStorage.getItem(API_URL_KEY);
+  } catch {
+    return null;
+  }
+};
+/** The API this browser talks to: the admin's "API address" setting once learned, else this build's address. */
+export let API_URL = (typeof window !== "undefined" && savedApiUrl()) || BUILT_IN_API_URL;
+
+function rememberApiUrl(url: string) {
+  API_URL = url;
+  try {
+    if (url === BUILT_IN_API_URL) localStorage.removeItem(API_URL_KEY);
+    else localStorage.setItem(API_URL_KEY, url);
+  } catch {
+    // storage blocked: the address is learned again on the next page load
+  }
+}
+
+/**
+ * The public app config (maintenance, announcement), and the moment the admin's API address is followed.
+ * Tries the remembered address, then this build's; moves only to a server that answers. Not via api(): it must not sign anyone out.
+ */
+export async function fetchAppConfig<T>(): Promise<T | null> {
+  for (const url of new Set([API_URL, BUILT_IN_API_URL])) {
+    const config = await fetch(`${url}/v1/app-config`).then((r) => (r.ok ? r.json() : null), () => null);
+    if (!config) continue;
+    const next = (config.api_url || BUILT_IN_API_URL).replace(/\/+$/, "");
+    const reachable = next === url || (await fetch(`${next}/v1/health`).then((r) => r.ok, () => false));
+    rememberApiUrl(reachable ? next : url);
+    return config;
+  }
+  return null;
+}
 
 // The signed-in user's Supabase access token, kept fresh by Supabase (it refreshes tokens on its own).
 // undefined until the stored session has been read, null when signed out.

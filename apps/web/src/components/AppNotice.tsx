@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Megaphone, Wrench, X } from "lucide-react";
-import { API_URL } from "@/lib/api";
+import { fetchAppConfig } from "@/lib/api";
 
 type Config = { maintenance: boolean; maintenance_message: string; announcement: string };
 const DISMISSED = "dismissedAnnouncement";
@@ -20,8 +20,7 @@ export function AppNotice({ children }: { children: React.ReactNode }) {
   });
 
   useEffect(() => {
-    // Not via api(): this is public and must not sign anyone out or throw on failure.
-    fetch(`${API_URL}/v1/app-config`).then((r) => (r.ok ? r.json() : null)).then(setConfig, () => {});
+    fetchAppConfig<Config>().then(setConfig);
   }, []);
 
   if (config?.maintenance) {

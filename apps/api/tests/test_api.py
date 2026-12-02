@@ -590,7 +590,7 @@ def test_maintenance_mode_and_announcement(client, login, fakes, monkeypatch):
     headers = login()
     assert client.get("/v1/app-config").json() == {"maintenance": False, "maintenance_message": settings.default("maintenance_message"),
                                                    "announcement": "", "min_version": "", "latest_version": "",
-                                                   "update_url": settings.default("app_update_url")}
+                                                   "update_url": settings.default("app_update_url"), "api_url": ""}
     client.put("/v1/admin/settings", headers=admin, json={"maintenance_mode": "on", "announcement": "New quiz questions!"})
     r = client.get("/v1/me", headers=headers)
     assert r.status_code == 503 and r.json()["maintenance"] is True
@@ -608,6 +608,15 @@ def test_app_version_settings(client, login, fakes, monkeypatch):
     assert (config["min_version"], config["latest_version"]) == ("1.2.0", "1.3")
     assert client.put("/v1/admin/settings", headers=admin, json={"min_app_version": "v1.2"}).status_code == 422
     assert client.put("/v1/admin/settings", headers=admin, json={"app_update_url": "http://example.com"}).status_code == 422
+
+
+def test_api_url_setting(client, monkeypatch):
+    admin = admin_headers(client, monkeypatch)
+    assert client.put("/v1/admin/settings", headers=admin, json={"api_url": "http://api2.example.com"}).status_code == 422  # https only
+    assert client.put("/v1/admin/settings", headers=admin, json={"api_url": "https://api2.example.com/"}).status_code == 200
+    assert client.get("/v1/app-config").json()["api_url"] == "https://api2.example.com"
+    client.put("/v1/admin/settings", headers=admin, json={"api_url": ""})  # back to each app's built-in address
+    assert client.get("/v1/app-config").json()["api_url"] == ""
 
 
 def test_limit_settings_apply(client, login, fakes, monkeypatch):

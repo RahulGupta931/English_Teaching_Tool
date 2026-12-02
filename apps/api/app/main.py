@@ -63,7 +63,8 @@ def app_config():
     """Public: what both apps show before sign-in (maintenance screen, announcement banner)."""
     return {"maintenance": settings.get("maintenance_mode") == "on", "maintenance_message": settings.get("maintenance_message"),
             "announcement": settings.get("announcement"), "min_version": settings.get("min_app_version"),
-            "latest_version": settings.get("latest_app_version"), "update_url": settings.get("app_update_url")}
+            "latest_version": settings.get("latest_app_version"), "update_url": settings.get("app_update_url"),
+            "api_url": settings.get("api_url").rstrip("/")}
 
 
 @app.get("/v1/health")

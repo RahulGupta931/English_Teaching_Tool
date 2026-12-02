@@ -607,6 +607,8 @@ const GROUPS: { title: string; description: string; keys: [string, string][] }[]
     keys: [["openai_model", "Chat model"], ["openai_stt_model", "Speech-to-text model"]] },
   { title: "Messages to learners", description: "Shown at the top of web and mobile. Maintenance mode pauses practice for everyone except admin.",
     keys: [["announcement", "Announcement banner"], ["maintenance_mode", "Maintenance mode"], ["maintenance_message", "Maintenance message"]] },
+  { title: "Server", description: "Switch both apps to another API server without a rebuild. It must use this same database and allow the web app in its WEB_ORIGIN. Keep the old server running for a day while apps move over.",
+    keys: [["api_url", "API address"]] },
   { title: "Mobile app updates", description: "Compared with the version of the installed app. Raise these after publishing a new build.",
     keys: [["min_app_version", "Required version (force update)"], ["latest_app_version", "Latest version (optional update)"],
       ["app_update_url", "Update link"]] },
@@ -618,7 +620,7 @@ const GROUPS: { title: string; description: string; keys: [string, string][] }[]
       ["twister_pass_mark", "Tongue twister pass mark (%)"]] },
 ];
 // Two columns: voice and messages on the left, numbers on the right.
-const COLUMNS = [["Voice", "Messages to learners", "Mobile app updates"], ["AI", "Limits", "XP rewards"]];
+const COLUMNS = [["Voice", "Messages to learners", "Server", "Mobile app updates"], ["AI", "Limits", "XP rewards"]];
 
 /** Settings learners feel at once (voice, AI models, session length). Saved values apply within a minute, no redeploy. */
 function AppSettings({ call }: { call: Call }) {
@@ -760,7 +762,7 @@ function SystemStatus({ databaseOk }: { databaseOk: boolean }) {
   }, [run]);
 
   const rows: [string, React.ReactNode][] = [
-    ["API address (this web build)", <code key="a" className="break-all">{API_URL}</code>],
+    ["API address (this browser)", <code key="a" className="break-all">{API_URL}</code>],
     ["API health", health === null ? "Checking…" : <Badge key="h" variant={health.ok ? "default" : "destructive"}>{health.ok ? `Up · ${health.ms} ms` : "Not reachable"}</Badge>],
     ["Database", <Badge key="d" variant={databaseOk ? "default" : "destructive"}>{databaseOk ? "Connected" : "Not answering"}</Badge>],
   ];
@@ -790,8 +792,7 @@ function SystemStatus({ databaseOk }: { databaseOk: boolean }) {
         </CardHeader>
         <CardContent>
           <ul className="flex flex-col gap-3 text-sm">
-            <li><strong>Web app API address:</strong> <code>NEXT_PUBLIC_API_URL</code> in the web project&apos;s Vercel settings (or <code>apps/web/.env.local</code>), then redeploy.</li>
-            <li><strong>Mobile API address:</strong> <code>EXPO_PUBLIC_API_URL</code> in <code>apps/mobile/.env</code> for development and <code>apps/mobile/eas.json</code> for APK builds, then rebuild.</li>
+            <li><strong>API address:</strong> Settings tab → Server, no rebuild. The built-in fallback is <code>NEXT_PUBLIC_API_URL</code> (web, Vercel) and <code>EXPO_PUBLIC_API_URL</code> (mobile, <code>eas.json</code>); the apps return to it when the setting is empty or the new server stops answering.</li>
             <li><strong>API keys and database:</strong> <code>DATABASE_URL</code>, OpenAI, Azure, Razorpay and Supabase keys in the API project&apos;s Vercel settings, then redeploy.</li>
             <li><strong>Plans and prices:</strong> on the Plans tab, no redeploy needed.</li>
           </ul>

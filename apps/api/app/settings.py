@@ -48,6 +48,9 @@ SPEC: dict[str, tuple[str | None, str, object, str]] = {
     "maintenance_mode": (None, "off", {"off", "on"}, "on: both apps show the message below and learners can't practise. Admin keeps working."),
     "maintenance_message": (None, "We're making Rakkoon better. Back soon!", _TEXT, "Shown while maintenance mode is on."),
     "announcement": (None, "", _TEXT, "A short message at the top of web and mobile. Empty = no banner."),
+    # Server
+    "api_url": (None, "", _URL, "Where web and mobile send API calls, e.g. https://api2.example.com. Only a server on this same "
+                "database. Apps check it answers before switching. Empty = the address built into each app."),
     # Mobile app updates (compared with "version" in apps/mobile/app.json)
     "min_app_version": (None, "", _VERSION, "Older mobile apps must update before they can be used, e.g. 1.2.0. Empty = never forced."),
     "latest_app_version": (None, "", _VERSION, "Older mobile apps are offered an update they can skip, e.g. 1.3.0. Empty = no prompt."),

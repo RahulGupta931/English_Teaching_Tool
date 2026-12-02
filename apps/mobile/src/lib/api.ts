@@ -1,10 +1,38 @@
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { File } from "expo-file-system";
 import { Platform } from "react-native";
 
 import { supabase } from "./supabase";
 
 // Same FastAPI backend as the web app. On a phone, localhost is the phone itself: use your PC's LAN IP or the deployed URL.
-export const API_URL = (process.env.EXPO_PUBLIC_API_URL ?? "http://localhost:8000").replace(/\/+$/, ""); // no trailing slash: "//v1/..." gets redirected
+const BUILT_IN_API_URL = (process.env.EXPO_PUBLIC_API_URL ?? "http://localhost:8000").replace(/\/+$/, ""); // no trailing slash: "//v1/..." gets redirected
+const API_URL_KEY = "apiUrl";
+/** The API this app talks to: the admin's "API address" setting once learned, else this build's address. */
+export let API_URL = BUILT_IN_API_URL;
+// Every request waits for the remembered address, so the first calls don't go to the old server.
+const ready = AsyncStorage.getItem(API_URL_KEY).then((url) => { if (url) API_URL = url; }, () => {});
+
+function rememberApiUrl(url: string) {
+  API_URL = url;
+  (url === BUILT_IN_API_URL ? AsyncStorage.removeItem(API_URL_KEY) : AsyncStorage.setItem(API_URL_KEY, url)).catch(() => {});
+}
+
+/**
+ * The public app config (maintenance, updates), and the moment the admin's API address is followed.
+ * Tries the remembered address, then this build's; moves only to a server that answers. Not via api(): it must not sign anyone out.
+ */
+export async function fetchAppConfig<T>(): Promise<T | null> {
+  await ready;
+  for (const url of new Set([API_URL, BUILT_IN_API_URL])) {
+    const config = await fetch(`${url}/v1/app-config`).then((r) => (r.ok ? r.json() : null), () => null);
+    if (!config) continue;
+    const next = (config.api_url || BUILT_IN_API_URL).replace(/\/+$/, "");
+    const reachable = next === url || (await fetch(`${next}/v1/health`).then((r) => r.ok, () => false));
+    rememberApiUrl(reachable ? next : url);
+    return config;
+  }
+  return null;
+}
 
 export class ApiError extends Error {
   constructor(message: string, readonly status: number) {
@@ -13,6 +41,7 @@ export class ApiError extends Error {
 }
 
 export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
+  await ready;
   const token = (await supabase?.auth.getSession())?.data.session?.access_token;
   const json = init.body && !(init.body instanceof FormData);
   let res: Response;
