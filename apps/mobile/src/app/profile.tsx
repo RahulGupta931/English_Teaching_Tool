@@ -35,7 +35,7 @@ export default function Profile() {
   const isMinor = age !== null && age < 18;
   const problems = {
     name: NAME_OK.test(name.trim()) ? "" : "2-40 letters, spaces, dots, dashes or apostrophes.",
-    phone: PHONE_OK(phone) ? "" : "Enter a 10-digit mobile number, or start with your country code, e.g. +44.",
+    phone: PHONE_OK(phone) ? "" : "Enter a 10-digit mobile number.",
     birthYear: age !== null && age >= 6 && age <= 100 ? "" : "Enter the year you were born, e.g. 2004.",
   };
   const ready = !problems.name && !problems.phone && !problems.birthYear && (!isMinor || consent);
@@ -103,7 +103,7 @@ export default function Profile() {
         <Field icon={Phone} label="Mobile number" error={show("phone")} focused={focused === "phone"} hint="One account per number. Outside India, start with your country code, e.g. +44.">
           <TextInput ref={phoneRef} style={s.input} value={phone} onChangeText={setPhone} {...focus("phone")}
             returnKeyType="next" onSubmitEditing={() => yearRef.current?.focus()} submitBehavior="submit"
-            keyboardType="phone-pad" autoComplete="tel" placeholder="98765 43210" placeholderTextColor={C.muted} accessibilityLabel="Mobile number" />
+            keyboardType="phone-pad" autoComplete="tel" placeholder="00000 00000" placeholderTextColor={C.muted} accessibilityLabel="Mobile number" />
         </Field>
 
         <Field icon={Calendar} label="Birth year" error={show("birthYear")} focused={focused === "birthYear"}>
